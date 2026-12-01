@@ -42,18 +42,18 @@ tr.me td{background:var(--soft)}
 </style>
 </head>
 <body>
-<header class="hero"><div class="wrap"><div class="fire">🔥🥩🎆</div><h1>Скара за Нова Година</h1><p class="sub">Избери го своето име и види што си нарачал/а: месо, прилози и колку да платиш.</p></div></header>
+<header class="hero"><div class="wrap"><div class="fire">🔥</div><h1>Скара за Нова Година</h1><p class="sub">Избери го своето име и види што си нарачал/а: месо, прилози и колку да платиш.</p></div></header>
 <main class="wrap">
 <div class="pick"><label for="who">Кој си?</label><select id="who"><option value="">— избери име —</option></select></div>
 <p class="note" id="status">Се вчитуваат податоците…</p>
 <section id="mine" class="card" hidden>
   <p class="greet" id="greet"></p>
-  <div><h2>🥩 Месо</h2><ul id="meat"></ul></div>
-  <div><h2>🍟 Прилози</h2><ul id="sides"></ul></div>
-  <div class="total"><span>🧾 За плаќање</span><b id="sum"></b></div>
+  <div><h2>Месо</h2><ul id="meat"></ul></div>
+  <div><h2>Прилози</h2><ul id="sides"></ul></div>
+  <div class="total"><span>За плаќање</span><b id="sum"></b></div>
   <p class="note" id="mnote"></p>
 </section>
-<section><h2>👥 Сите заедно</h2><div class="all card"><table id="tbl"></table></div></section>
+<section><h2>Сите заедно</h2><div class="all card"><table id="tbl"></table></div></section>
 <p class="note" id="foot"></p>
 </main>
 <script>
@@ -106,7 +106,7 @@ async function load(){
 }
 const pay=p=>p.m.length?(p.more?PAY.moreMeat:PAY.meat):PAY.sidesOnly;
 const fmt=x=>x.toLocaleString("mk-MK")+" ден";
-const withEmo=l=>l.map(n=>(EMO[n]||"•")+" "+n).join(", ")||"—";
+const withEmo=l=>l.join(", ")||"—";
 let PEOPLE=SNAPSHOT;
 function li(emo,label){const e=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");a.className="e";a.textContent=emo;b.className="t";b.textContent=label;e.append(a,b);return e}
 function none(ul,t){const e=document.createElement("li"),s=document.createElement("span");s.className="none";s.textContent=t;e.appendChild(s);ul.appendChild(e)}
@@ -124,7 +124,7 @@ function show(){
   document.querySelectorAll("#tbl tr.me").forEach(r=>r.classList.remove("me"));
   if(!n||!PEOPLE[n])return;
   const p=PEOPLE[n];
-  $("greet").textContent="Здраво, "+n+" 👋";
+  $("greet").textContent="Здраво, "+n;
   const m=$("meat"),s=$("sides");m.replaceChildren();s.replaceChildren();
   p.m.length?p.m.forEach(x=>m.appendChild(li(EMO[x]||"•",x))):none(m,"Не си избрал/а месо.");
   p.s.length?p.s.forEach(x=>s.appendChild(li(EMO[x]||"•",x))):none(s,"Не си избрал/а прилози.");
