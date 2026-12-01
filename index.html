@@ -32,6 +32,9 @@ li .t{flex:1;min-width:0;font-weight:500}
 .total{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1d0f09;border-radius:12px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
 .total b{font-family:var(--display);font-size:30px}
 .note{font-size:13px;color:var(--muted);margin:0}
+.change{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1.5px solid var(--accent);border-radius:12px;color:var(--fg);text-decoration:none;background:var(--surface)}
+.change b{color:var(--accent)}
+.change:hover,.change:focus-visible{background:var(--soft)}
 .all{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -53,6 +56,7 @@ tr.me td{background:var(--soft)}
   <div class="total"><span>За плаќање</span><b id="sum"></b></div>
   <p class="note" id="mnote"></p>
 </section>
+<a class="change" href="https://docs.google.com/forms/d/e/1FAIpQLSd5bqoYUJGG8xa3YCOn0bhs7_dYcn35SZJFhez2CHQJPxYgKA/viewform" target="_blank" rel="noopener"><span>Сакаш да смениш нешто или да се откажеш?</span><b>Пополни го формуларот →</b></a>
 <section><h2>Сите заедно</h2><div class="all card"><table id="tbl"></table></div></section>
 <p class="note" id="foot"></p>
 </main>
