@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Скара за Нова Година</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#f6f1ea;--surface:#fffdf9;--fg:#2a1d16;--muted:#76675d;--line:#e8dfd5;--accent:#c4411f;--accent2:#f2a33a;--soft:#f8e6dc;--hero1:#2b1710;--hero2:#7a2a14;--hero-fg:#fff3e6;
+--display:"Space Grotesk",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#171210;--surface:#231b17;--fg:#f5ece4;--muted:#b4a499;--line:#3a2f28;--accent:#f0804f;--accent2:#f2b24f;--soft:#3a2720;--hero2:#8a321a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5}
+.hero{background:linear-gradient(160deg,var(--hero1),var(--hero2));color:var(--hero-fg);padding-top:calc(env(safe-area-inset-top,0px) + 34px);padding-bottom:70px}
+.wrap{max-width:620px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.fire{font-size:44px;line-height:1;margin-bottom:10px}
+h1{font-family:var(--display);font-size:clamp(30px,8vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+.sub{margin:10px 0 0;color:#f3d9c4;max-width:44ch}
+main{max-width:620px;margin:-44px auto 0;display:flex;flex-direction:column;gap:22px;padding-bottom:48px}
+.pick{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px}
+select{width:100%;font:inherit;font-size:18px;padding:14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h2{font-family:var(--display);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:20px;min-width:0}
+.greet{font-family:var(--display);font-size:24px;margin:0}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+li{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--bg);border-radius:10px}
+li .e{font-size:26px;line-height:1;flex:none;width:34px;text-align:center}
+li .t{flex:1;min-width:0;font-weight:500}
+.none{color:var(--muted);font-style:italic;padding:6px 2px}
+.total{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1d0f09;border-radius:12px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
+.total b{font-family:var(--display);font-size:30px}
+.note{font-size:13px;color:var(--muted);margin:0}
+.all{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td.n{white-space:nowrap}
+tr.me td{background:var(--soft)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap"><div class="fire">🔥🥩🎆</div><h1>Скара за Нова Година</h1><p class="sub">Избери го своето име и види што си нарачал/а: месо, прилози и колку да платиш.</p></div></header>
+<main class="wrap">
+<div class="pick"><label for="who">Кој си?</label><select id="who"><option value="">— избери име —</option></select></div>
+<p class="note" id="status">Се вчитуваат податоците…</p>
+<section id="mine" class="card" hidden>
+  <p class="greet" id="greet"></p>
+  <div><h2>🥩 Месо</h2><ul id="meat"></ul></div>
+  <div><h2>🍟 Прилози</h2><ul id="sides"></ul></div>
+  <div class="total"><span>🧾 За плаќање</span><b id="sum"></b></div>
+  <p class="note" id="mnote"></p>
+</section>
+<section><h2>👥 Сите заедно</h2><div class="all card"><table id="tbl"></table></div></section>
+<p class="note" id="foot"></p>
+</main>
+<script>
+/* Податоци: објавениот Google Sheet (File → Share → Publish to web). Ако не успее вчитувањето, се користи снимка. */
+const BASE="https://docs.google.com/spreadsheets/d/e/2PACX-1vTWcMYVg2G5KA1MxiaaaOkJONZ3498xKXXsfj86F73WwBHUi4DjNABQp6aD-0J8pdCUzM2Zu1qWedcb/pub?output=csv&gid=";
+const GID={meso:"1414121506",prilozi:"471133899"};
+const PAY={meat:490,moreMeat:530,sidesOnly:330};
+const EMO={"Свински ребра":"🍖","Свински увијаци":"🥓","Пилешки колбаси":"🌭","Ќебапи":"🍢","Свински ражнички":"🍡","Пилешки стек":"🍗","Плескавици":"🍔","Пилешки крилца":"🍗","Сланина":"🥓","Пилешки увијачи":"🌯","Колбаси со кашкавал":"🧀","Помфрит":"🍟","Лепчиња":"🥖","Тиквички":"🥒","Печурки":"🍄","Поховани":"🍤","Веганско месо":"🌱"};
+const SNAPSHOT={
+"Алекс":{m:["Пилешки колбаси","Ќебапи","Плескавици","Пилешки увијачи"],s:["Помфрит","Лепчиња","Поховани","Веганско месо"]},
+"Ана М.":{m:[],s:["Помфрит","Тиквички","Веганско месо"]},
+"Ана С.":{m:[],s:["Помфрит","Лепчиња"]},
+"Анастасија":{m:["Ќебапи","Пилешки стек"],s:["Помфрит"]},
+"Борис":{m:["Свински ребра","Плескавици"],s:["Помфрит","Лепчиња"]},
+"Виктор":{m:["Свински увијаци","Ќебапи","Свински ражнички"],s:["Помфрит","Лепчиња","Тиквички","Печурки","Поховани"]},
+"Драган":{m:["Ќебапи","Пилешки стек","Плескавици","Пилешки крилца","Сланина","Колбаси со кашкавал"],s:["Помфрит"]},
+"Кирил":{m:["Пилешки колбаси","Ќебапи","Свински ражнички","Пилешки стек","Сланина","Пилешки увијачи"],s:["Помфрит","Лепчиња","Тиквички","Печурки","Веганско месо"]},
+"Кристијан":{m:["Пилешки стек","Пилешки увијачи"],s:["Лепчиња","Тиквички","Печурки"]},
+"Перче":{m:["Свински ребра","Ќебапи","Плескавици"],s:["Помфрит","Лепчиња","Тиквички","Печурки","Поховани"]},
+"Петар":{m:["Плескавици","Пилешки крилца","Колбаси со кашкавал"],s:["Поховани"]},
+"Теа":{m:["Пилешки увијачи","Колбаси со кашкавал"],s:[]},
+"Теодора":{m:["Ќебапи","Плескавици","Пилешки увијачи"],s:["Лепчиња","Тиквички","Печурки","Поховани"]},
+"Филип":{m:["Свински увијаци","Пилешки стек"],s:["Помфрит","Лепчиња","Поховани"]}
+};
+const $=id=>document.getElementById(id);
+function parseCSV(t){const rows=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==","){r.push(c);c=""}else if(ch=="\n"){r.push(c);rows.push(r);r=[];c=""}else if(ch!="\r")c+=ch}r.push(c);rows.push(r);return rows}
+/* Чита матрица: ред со "Учесник", па редови додека имаат TRUE/FALSE. */
+function readMatrix(rows){
+  const hi=rows.findIndex(r=>r.some(x=>x.trim()==="Учесник"));if(hi<0)throw new Error("no header");
+  const h=rows[hi],nc=h.findIndex(x=>x.trim()==="Учесник"),out={};
+  for(let i=hi+1;i<rows.length;i++){
+    const r=rows[i],name=(r[nc]||"").trim();if(!name)continue;
+    const cells=r.slice(nc+1);
+    if(!cells.some(x=>x==="TRUE"||x==="FALSE"))break;
+    const picks=[],flags={};
+    h.forEach((col,j)=>{if(j<=nc)return;const k=col.trim();if(!k||r[j]!=="TRUE"&&r[j]!=="FALSE")return;
+      if(k.startsWith("Повеќе месо"))flags.more=r[j]==="TRUE";else picks.push([k,r[j]==="TRUE"])});
+    out[name]={picks:picks.filter(p=>p[1]).map(p=>p[0]),more:!!flags.more};
+  }
+  return out;
+}
+async function load(){
+  const [a,b]=await Promise.all([fetch(BASE+GID.meso),fetch(BASE+GID.prilozi)]);
+  if(!a.ok||!b.ok)throw new Error("http");
+  const m=readMatrix(parseCSV(await a.text())),s=readMatrix(parseCSV(await b.text()));
+  const names=new Set([...Object.keys(m),...Object.keys(s)]),people={};
+  names.forEach(n=>{people[n]={m:(m[n]||{picks:[]}).picks,s:(s[n]||{picks:[]}).picks,more:!!(m[n]&&m[n].more)}});
+  if(!names.size)throw new Error("empty");
+  return people;
+}
+const pay=p=>p.m.length?(p.more?PAY.moreMeat:PAY.meat):PAY.sidesOnly;
+const fmt=x=>x.toLocaleString("mk-MK")+" ден";
+const withEmo=l=>l.map(n=>(EMO[n]||"•")+" "+n).join(", ")||"—";
+let PEOPLE=SNAPSHOT;
+function li(emo,label){const e=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");a.className="e";a.textContent=emo;b.className="t";b.textContent=label;e.append(a,b);return e}
+function none(ul,t){const e=document.createElement("li"),s=document.createElement("span");s.className="none";s.textContent=t;e.appendChild(s);ul.appendChild(e)}
+function names(){return Object.keys(PEOPLE).sort((a,b)=>a.localeCompare(b,"mk"))}
+function fillSelect(){const sel=$("who"),cur=sel.value;sel.replaceChildren(new Option("— избери име —",""));names().forEach(n=>sel.appendChild(new Option(n,n)));if(PEOPLE[cur])sel.value=cur;else{try{const s=localStorage.getItem("skara-name");if(s&&PEOPLE[s])sel.value=s}catch(e){}}}
+function renderTable(){
+  const t=$("tbl");t.replaceChildren();
+  const hd=document.createElement("tr");["Име","Месо","Прилози","За плаќање"].forEach(h=>{const th=document.createElement("th");th.textContent=h;hd.appendChild(th)});t.appendChild(hd);
+  names().forEach(n=>{const p=PEOPLE[n],r=document.createElement("tr");r.dataset.n=n;
+    [n,withEmo(p.m),withEmo(p.s),fmt(pay(p))].forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i==3)td.className="n";r.appendChild(td)});t.appendChild(r)});
+}
+function show(){
+  const n=$("who").value;try{localStorage.setItem("skara-name",n)}catch(e){}
+  $("mine").hidden=!n;
+  document.querySelectorAll("#tbl tr.me").forEach(r=>r.classList.remove("me"));
+  if(!n||!PEOPLE[n])return;
+  const p=PEOPLE[n];
+  $("greet").textContent="Здраво, "+n+" 👋";
+  const m=$("meat"),s=$("sides");m.replaceChildren();s.replaceChildren();
+  p.m.length?p.m.forEach(x=>m.appendChild(li(EMO[x]||"•",x))):none(m,"Не си избрал/а месо.");
+  p.s.length?p.s.forEach(x=>s.appendChild(li(EMO[x]||"•",x))):none(s,"Не си избрал/а прилози.");
+  $("sum").textContent=fmt(pay(p));
+  $("mnote").textContent="Иста цена за сите што јадат месо ("+PAY.meat+" ден), а за оние само со прилози "+PAY.sidesOnly+" ден. Ако нешто не е точно, кажи му на Петар.";
+  const row=document.querySelector('#tbl tr[data-n="'+CSS.escape(n)+'"]');if(row)row.classList.add("me");
+}
+function render(){fillSelect();renderTable();show()}
+$("who").addEventListener("change",show);
+render();
+load().then(p=>{PEOPLE=p;render();$("status").hidden=true;$("foot").textContent="Податоците се читаат од Google Sheet-от и се освежуваат сами, обично во рок од неколку минути по промената."})
+.catch(()=>{$("status").textContent="Не успеав да ги вчитам најновите податоци, го гледаш последниот зачуван преглед од 2 декември.";$("foot").textContent="Ако нешто не е точно, кажи му на Петар."});
+</script>
+</body>
+</html>
