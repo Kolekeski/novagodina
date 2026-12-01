@@ -24,6 +24,8 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 h2{font-family:var(--display);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:20px;min-width:0}
 .greet{font-family:var(--display);font-size:24px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:-8px}
+.chip{font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--soft);color:var(--fg);border:1px solid var(--line)}
 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 li{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--bg);border-radius:10px}
 li .e{font-size:26px;line-height:1;flex:none;width:34px;text-align:center}
@@ -51,6 +53,7 @@ tr.me td{background:var(--soft)}
 <p class="note" id="status">Се вчитуваат податоците…</p>
 <section id="mine" class="card" hidden>
   <p class="greet" id="greet"></p>
+  <div class="chips" id="chips"></div>
   <div><h2>Месо</h2><ul id="meat"></ul></div>
   <div><h2>Прилози</h2><ul id="sides"></ul></div>
   <div class="total"><span>За плаќање</span><b id="sum"></b></div>
@@ -63,7 +66,7 @@ tr.me td{background:var(--soft)}
 <script>
 /* Податоци: објавениот Google Sheet (File → Share → Publish to web). Ако не успее вчитувањето, се користи снимка. */
 const BASE="https://docs.google.com/spreadsheets/d/e/2PACX-1vTWcMYVg2G5KA1MxiaaaOkJONZ3498xKXXsfj86F73WwBHUi4DjNABQp6aD-0J8pdCUzM2Zu1qWedcb/pub?output=csv&gid=";
-const GID={meso:"1414121506",prilozi:"471133899"};
+const GID={meso:"1414121506",prilozi:"471133899",vkupno:"272100212"};
 const PAY={meat:490,moreMeat:530,sidesOnly:330};
 const EMO={"Свински ребра":"🍖","Свински увијаци":"🥓","Пилешки колбаси":"🌭","Ќебапи":"🍢","Свински ражнички":"🍡","Пилешки стек":"🍗","Плескавици":"🍔","Пилешки крилца":"🍗","Сланина":"🥓","Пилешки увијачи":"🌯","Колбаси со кашкавал":"🧀","Помфрит":"🍟","Лепчиња":"🥖","Тиквички":"🥒","Печурки":"🍄","Поховани":"🍤","Веганско месо":"🌱"};
 const SNAPSHOT={
@@ -99,18 +102,30 @@ function readMatrix(rows){
   }
   return out;
 }
+/* Табот „Вкупно“: колони „Име“ и „Помага на скарата?“ (Да/Не). */
+function readHelpers(rows){
+  const out={};
+  const hi=rows.findIndex(r=>r.some(x=>x.trim()==="Помага на скарата?"));if(hi<0)return out;
+  const hc=rows[hi].findIndex(x=>x.trim()==="Помага на скарата?"),nc=hc-1;
+  for(let i=hi+1;i<rows.length;i++){const n=(rows[i][nc]||"").trim(),v=(rows[i][hc]||"").trim();if(!n)continue;if(v==="Да"||v==="Не")out[n]=v==="Да"}
+  return out;
+}
 async function load(){
-  const [a,b]=await Promise.all([fetch(BASE+GID.meso),fetch(BASE+GID.prilozi)]);
+  const [a,b,c]=await Promise.all([fetch(BASE+GID.meso),fetch(BASE+GID.prilozi),fetch(BASE+GID.vkupno).catch(()=>null)]);
   if(!a.ok||!b.ok)throw new Error("http");
   const m=readMatrix(parseCSV(await a.text())),s=readMatrix(parseCSV(await b.text()));
+  let help={};try{if(c&&c.ok)help=readHelpers(parseCSV(await c.text()))}catch(e){}
   const names=new Set([...Object.keys(m),...Object.keys(s)]),people={};
-  names.forEach(n=>{people[n]={m:(m[n]||{picks:[]}).picks,s:(s[n]||{picks:[]}).picks,more:!!(m[n]&&m[n].more)}});
+  names.forEach(n=>{people[n]={m:(m[n]||{picks:[]}).picks,s:(s[n]||{picks:[]}).picks,more:!!(m[n]&&m[n].more),help:help[n]}});
   if(!names.size)throw new Error("empty");
   return people;
 }
 const pay=p=>p.m.length?(p.more?PAY.moreMeat:PAY.meat):PAY.sidesOnly;
 const fmt=x=>x.toLocaleString("mk-MK")+" ден";
 const withEmo=l=>l.join(", ")||"—";
+const helpTxt=p=>p.help===true?"Помага на скарата: да":p.help===false?"Помага на скарата: не":null;
+const moreTxt=p=>p.m.length?(p.more?"Да":"Не"):"—";
+const helpCell=p=>p.help===true?"Да":p.help===false?"Не":"—";
 let PEOPLE=SNAPSHOT;
 function li(emo,label){const e=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");a.className="e";a.textContent=emo;b.className="t";b.textContent=label;e.append(a,b);return e}
 function none(ul,t){const e=document.createElement("li"),s=document.createElement("span");s.className="none";s.textContent=t;e.appendChild(s);ul.appendChild(e)}
@@ -118,9 +133,9 @@ function names(){return Object.keys(PEOPLE).sort((a,b)=>a.localeCompare(b,"mk"))
 function fillSelect(){const sel=$("who"),cur=sel.value;sel.replaceChildren(new Option("— избери име —",""));names().forEach(n=>sel.appendChild(new Option(n,n)));if(PEOPLE[cur])sel.value=cur;else{try{const s=localStorage.getItem("skara-name");if(s&&PEOPLE[s])sel.value=s}catch(e){}}}
 function renderTable(){
   const t=$("tbl");t.replaceChildren();
-  const hd=document.createElement("tr");["Име","Месо","Прилози","За плаќање"].forEach(h=>{const th=document.createElement("th");th.textContent=h;hd.appendChild(th)});t.appendChild(hd);
+  const hd=document.createElement("tr");["Име","Месо","Прилози","Повеќе месо","Помага на скарата","За плаќање"].forEach(h=>{const th=document.createElement("th");th.textContent=h;hd.appendChild(th)});t.appendChild(hd);
   names().forEach(n=>{const p=PEOPLE[n],r=document.createElement("tr");r.dataset.n=n;
-    [n,withEmo(p.m),withEmo(p.s),fmt(pay(p))].forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i==3)td.className="n";r.appendChild(td)});t.appendChild(r)});
+    [n,withEmo(p.m),withEmo(p.s),moreTxt(p),helpCell(p),fmt(pay(p))].forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i>=3)td.className="n";r.appendChild(td)});t.appendChild(r)});
 }
 function show(){
   const n=$("who").value;try{localStorage.setItem("skara-name",n)}catch(e){}
@@ -129,6 +144,8 @@ function show(){
   if(!n||!PEOPLE[n])return;
   const p=PEOPLE[n];
   $("greet").textContent="Здраво, "+n;
+  const ch=$("chips");ch.replaceChildren();
+  [helpTxt(p),p.m.length?(p.more?"Повеќе месо: да":"Повеќе месо: не"):null].forEach(t=>{if(!t)return;const e=document.createElement("span");e.className="chip";e.textContent=t;ch.appendChild(e)});
   const m=$("meat"),s=$("sides");m.replaceChildren();s.replaceChildren();
   p.m.length?p.m.forEach(x=>m.appendChild(li(EMO[x]||"•",x))):none(m,"Не си избрал/а месо.");
   p.s.length?p.s.forEach(x=>s.appendChild(li(EMO[x]||"•",x))):none(s,"Не си избрал/а прилози.");
