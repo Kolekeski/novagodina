@@ -151,7 +151,8 @@ function show(){
   const m=$("meat"),s=$("sides");m.replaceChildren();s.replaceChildren();
   const grams=Math.round((p.more?PORTION_MORE:PORTION)/Math.max(p.m.length,1)/5)*5;
   p.m.length?p.m.forEach(x=>m.appendChild(li(EMO[x]||"•",x,"~"+grams+" г"))):none(m,"Не си избрал/а месо.");
-  const sideQ=x=>{if(x==="Помфрит")return"~200 г";if(x==="Лепчиња")return"1 парче";if(x==="Тиквички")return"~200 г";if(x==="Печурки")return"~150 г";if(x==="Поховани")return"даска (делиме)";if(x==="Веганско месо")return!p.m.length?"~300 г":(p.more?"~75 г":"~150 г");return""};
+  const k=Math.min(1,2.5/Math.max(p.s.length,1)),g5=v=>"~"+(Math.round(v*k/5)*5)+" г";
+  const sideQ=x=>{if(x==="Помфрит")return g5(200);if(x==="Лепчиња")return"1 парче";if(x==="Тиквички")return g5(200);if(x==="Печурки")return g5(150);if(x==="Поховани")return"даска (делиме)";if(x==="Веганско месо")return!p.m.length?"~300 г":(p.more?"~75 г":g5(150));return""};
   p.s.length?p.s.forEach(x=>s.appendChild(li(EMO[x]||"•",x,sideQ(x)))):none(s,"Не си избрал/а прилози.");
   $("sum").textContent=fmt(pay(p));
   $("mnote").textContent="Иста цена за сите што јадат месо ("+PAY.meat+" ден), а за оние само со прилози "+PAY.sidesOnly+" ден. Ако нешто не е точно, кажи му на Петар.";
