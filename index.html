@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Скара за Нова Година</title>
+<title>Нова Година — скара и вила</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:#f6f1ea;--surface:#fffdf9;--fg:#2a1d16;--muted:#76675d;--line:#e8dfd5;--accent:#c4411f;--accent2:#f2a33a;--soft:#f8e6dc;--hero1:#2b1710;--hero2:#7a2a14;--hero-fg:#fff3e6;
@@ -45,11 +45,40 @@ th{font-size:12px;color:var(--muted);font-weight:600}
 td.n{white-space:nowrap}
 tr.me td{background:var(--soft)}
 [hidden]{display:none!important}
+
+:root{--ok:#2f7d4f;--okbg:#e2f1e7;--wait:#a5561a;--waitbg:#fbe9d6}
+@media (prefers-color-scheme:dark){:root{--ok:#7fd1a0;--okbg:#1f3a2b;--wait:#f2b24f;--waitbg:#3d2e1a}}
+.tab{display:flex;flex-direction:column;gap:22px}
+.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.tabs button{flex:1;font:inherit;font-weight:600;font-size:15px;padding:11px 8px;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1d0f09}
+.tabs button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#tab-vila .big{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+#tab-vila .big b{font-family:var(--display);font-size:34px}
+#tab-vila .big span{color:var(--muted);font-size:14px}
+#tab-vila .bar{height:14px;border-radius:999px;background:var(--line);overflow:hidden;margin:12px 0}
+#tab-vila .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width .5s}
+#tab-vila .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:6px}
+#tab-vila .stat{background:var(--bg);border-radius:10px;padding:10px 12px}
+#tab-vila .stat small{display:block;color:var(--muted);font-size:12px}
+#tab-vila .stat b{font-family:var(--display);font-size:20px}
+#tab-vila li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+#tab-vila li .n{font-weight:600}
+#tab-vila li .d{color:var(--muted);font-size:13px;grid-column:1}
+#tab-vila li .a{font-family:var(--display);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+#tab-vila li .s{grid-column:2;text-align:right;font-size:12px;font-weight:600}
+#tab-vila .tag{display:inline-block;padding:2px 9px;border-radius:999px}
+#tab-vila .ok{background:var(--okbg);color:var(--ok)}
+#tab-vila .wait{background:var(--waitbg);color:var(--wait)}
+#tab-vila .half{font-weight:500;font-size:12px;color:var(--wait)}
+#tab-vila .whoc{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;margin:0}
 </style>
 </head>
 <body>
-<header class="hero"><div class="wrap"><div class="fire">🔥</div><h1>Скара за Нова Година</h1><p class="sub">Избери го своето име и види што си нарачал/а: месо, прилози и колку да платиш.</p></div></header>
+<header class="hero"><div class="wrap"><div class="fire">🔥</div><h1>Нова Година</h1><p class="sub">Скара: што си нарачал и колку да платиш. Вила: кој колку платил.</p></div></header>
 <main class="wrap">
+<div class="tabs" role="tablist"><button role="tab" id="t-skara" aria-selected="true" data-t="skara">Скара</button><button role="tab" id="t-vila" aria-selected="false" data-t="vila">Вила</button></div>
+<div class="tab" id="tab-skara">
 <div class="pick"><label for="who">Кој си?</label><select id="who"><option value="">— избери име —</option></select></div>
 <p class="note" id="status">Се вчитуваат податоците…</p>
 <section id="mine" class="card" hidden>
@@ -63,6 +92,18 @@ tr.me td{background:var(--soft)}
 <a class="change" href="https://docs.google.com/forms/d/e/1FAIpQLSd5bqoYUJGG8xa3YCOn0bhs7_dYcn35SZJFhez2CHQJPxYgKA/viewform" target="_blank" rel="noopener"><span>Сакаш да смениш нешто или да се откажеш?</span><b>Пополни го формуларот →</b></a>
 <section><h2>Сите заедно</h2><div class="all card"><table id="tbl"></table></div></section>
 <p class="note" id="foot"></p>
+</div>
+<div class="tab" id="tab-vila" hidden>
+<section class="card" id="v-top">
+  <div class="big"><b id="v-paid"></b><span id="v-ofTotal"></span></div>
+  <div class="bar"><i id="v-fill"></i></div>
+  <div class="stats" id="v-stats"></div>
+</section>
+<p class="whoc" id="v-collector" hidden></p>
+<section class="card"><h2>Вила</h2><ul id="v-list"></ul></section>
+<section class="card" id="v-foodCard" hidden><h2>Храна</h2><ul id="v-food"></ul></section>
+<p class="note" id="v-foot"></p>
+</div>
 </main>
 <script>
 /* Податоци: објавениот Google Sheet (File → Share → Publish to web). Ако не успее вчитувањето, се користи снимка. */
@@ -163,6 +204,88 @@ $("who").addEventListener("change",show);
 render();
 load().then(p=>{PEOPLE=p;render();$("status").hidden=true;$("foot").textContent="Податоците се читаат од Google Sheet-от и се освежуваат сами, обично во рок од неколку минути по промената."})
 .catch(()=>{$("status").textContent="Не успеав да ги вчитам најновите податоци, го гледаш последниот зачуван преглед од 2 декември.";$("foot").textContent="Ако нешто не е точно, кажи му на Петар."});
+</script>
+
+<script>
+(function(){
+
+const BASE="https://docs.google.com/spreadsheets/d/e/2PACX-1vTWcMYVg2G5KA1MxiaaaOkJONZ3498xKXXsfj86F73WwBHUi4DjNABQp6aD-0J8pdCUzM2Zu1qWedcb/pub?output=csv&gid=";
+const GID="1502758141";
+const SNAP_DATE="2 декември 2026";
+const SNAPSHOT={price:24500,share:1690,deposit:12500,villaLeft:12000,people:[
+{n:"Алекс",paid:1500,date:"25.11.2026",note:""},
+{n:"Ана М.",paid:1500,date:"25.11.2026",note:"Ги собира парите"},
+{n:"Ана С.",paid:0,date:"",note:"Парите ѝ се кај Анастасија"},
+{n:"Анастасија",paid:1500,date:"25.11.2026",note:""},
+{n:"Борис",paid:1500,date:"25.11.2026",note:""},
+{n:"Виктор",paid:0,date:"",note:"Чека плата"},
+{n:"Драган",paid:1500,date:"25.11.2026",note:""},
+{n:"Кирил",paid:1500,date:"25.11.2026",note:""},
+{n:"Кристијан",paid:1500,date:"25.11.2026",note:""},
+{n:"Перче",paid:1500,date:"25.11.2026",note:""},
+{n:"Петар",paid:1500,date:"25.11.2026",note:""},
+{n:"Теа",paid:1500,date:"25.11.2026",note:""},
+{n:"Теодора",paid:0,date:"",note:"Не слави до крај",w:0.5},
+{n:"Филип",paid:1500,date:"25.11.2026",note:""},
+{n:"Марија",paid:1500,date:"02.12.2026",note:""}]};
+const $=id=>document.getElementById(id);
+const fmt=x=>Math.round(x).toLocaleString("en-US").replace(/,/g," ")+" ден";
+function csv(t){const rows=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===","){r.push(c);c=""}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(c);rows.push(r);r=[];c=""}else c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows}
+const num=s=>{const v=parseFloat(String(s||"").replace(/[^\d.\-]/g,""));return isNaN(v)?0:v};
+function parse(rows){
+  const hi=rows.findIndex(r=>r.some(c=>c.trim()==="Име")&&r.some(c=>c.includes("Платено")));
+  if(hi<0)throw new Error("no header");
+  const h=rows[hi].map(c=>c.trim());
+  const col=f=>h.findIndex(f);
+  const cN=col(c=>c==="Име"),cP=col(c=>c==="Платено (ден)"),cD=col(c=>c==="Датум"),cNote=col(c=>c==="Забелешка"),
+        cFP=col(c=>c==="Храна: платено (ден)"),cFD=col(c=>c.startsWith("Вила:")&&c.includes("доплата")),cW=col(c=>c.startsWith("Дел ("));
+  const people=[],food=[];
+  for(let i=hi+1;i<rows.length;i++){const r=rows[i],n=(r[cN]||"").trim();if(!n)continue;
+    people.push({n,paid:num(r[cP]),date:(r[cD]||"").trim(),note:(r[cNote]||"").trim(),due:cFD>=0&&r[cFD]!==""?num(r[cFD]):null,w:cW>=0&&r[cW]!==""?num(r[cW]):1});
+    if(cFP>=0)food.push({n,paid:num(r[cFP])});}
+  let price=0;
+  for(const r of rows){const k=r.findIndex(c=>c.trim()==="Цена на вилата");if(k>=0){price=num(r[k+1]);break}}
+  const find=l=>{for(const r of rows){const k=r.findIndex(c=>c.trim()===l);if(k>=0)return num(r[k+1])}return null};
+  return{price:price||SNAPSHOT.price,people,food,share:find("Еден дел (цена / луѓе)"),deposit:find("Капара оставена на вилата"),villaLeft:find("Уште за плаќање на вилата")};
+}
+function render(d,live){
+  const P=d.people,total=P.reduce((s,p)=>s+p.paid,0),n=P.length,share=d.share||d.price/(P.reduce((s,p)=>s+(p.w==null?1:p.w),0));
+  P.forEach(p=>{if(p.due==null)p.due=Math.ceil(share*(p.w==null?1:p.w))-p.paid});
+  const left=Math.max(0,d.price-total),paidN=P.filter(p=>p.paid>0).length;
+  $("v-paid").textContent=fmt(total);$("v-ofTotal").textContent="од "+fmt(d.price);
+  $("v-fill").style.width=Math.min(100,total/d.price*100)+"%";
+  $("v-stats").innerHTML="";
+  [["Останува",fmt(left)],["Платиле",paidN+" од "+n],["Еден дел",fmt(Math.ceil(share))]].concat(d.deposit!=null?[["Капара на вилата",fmt(d.deposit)],["Уште за вилата",fmt(d.villaLeft!=null?d.villaLeft:d.price-d.deposit)]]:[]).forEach(([a,b])=>{const e=document.createElement("div");e.className="stat";const s=document.createElement("small");s.textContent=a;const bb=document.createElement("b");bb.textContent=b;e.append(s,bb);$("v-stats").appendChild(e)});
+  const col=P.find(p=>/собира/i.test(p.note));
+  if(col){$("v-collector").hidden=false;$("v-collector").textContent="Парите се даваат кај "+col.n+", таа ги собира."}
+  const ul=$("v-list");ul.replaceChildren();
+  [...P].sort((a,b)=>(b.paid>0)-(a.paid>0)).forEach(p=>{
+    const li=document.createElement("li"),nm=document.createElement("span"),a=document.createElement("span"),dd=document.createElement("span"),s=document.createElement("span");
+    nm.className="n";nm.textContent=p.n;if(p.w!=null&&p.w<1){const h=document.createElement("span");h.className="half";h.textContent=" · не слави до крај (½ дел)";nm.appendChild(h)}a.className="a";a.textContent=p.paid>0?fmt(p.paid):"—";
+    dd.className="d";dd.textContent=[p.paid>0&&p.date?"платено "+p.date:"",p.note&&!/собира/i.test(p.note)&&!(p.w<1&&/слави/i.test(p.note))?p.note:""].filter(Boolean).join(" · ");
+    s.className="s";const t=document.createElement("span");
+    if(p.paid>0&&p.due<=0){t.className="tag ok";t.textContent=p.due<0?"враќање "+fmt(-p.due):"платено"}
+    else if(p.paid>0){t.className="tag wait";t.textContent="уште "+fmt(p.due)}
+    else{t.className="tag wait";t.textContent="не е платено · "+fmt(p.due)}
+    s.appendChild(t);li.append(nm,a,dd,s);ul.appendChild(li)});
+  const fp=(d.food||[]).filter(f=>f.paid>0);
+  $("v-foodCard").hidden=!fp.length;
+  if(fp.length){const fu=$("v-food");fu.replaceChildren();fp.forEach(f=>{const li=document.createElement("li"),nm=document.createElement("span"),a=document.createElement("span");nm.className="n";nm.textContent=f.n;a.className="a";a.textContent=fmt(f.paid);li.append(nm,a);fu.appendChild(li)})}
+  $("v-foot").textContent=live?"Податоците се од Google Sheet-от и се освежуваат кога ќе ја отвориш страницата.":"Не успеав да ги вчитам најновите податоци, па гледаш состојба од "+SNAP_DATE+".";
+}
+(async()=>{
+  try{const r=await fetch(BASE+GID+"&t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;render(parse(csv(await r.text())),true)}
+  catch(e){render(SNAPSHOT,false)}
+})();
+
+})();
+(function(){
+  const tabs=["skara","vila"];
+  function go(t){if(!tabs.includes(t))t="skara";tabs.forEach(x=>{document.getElementById("tab-"+x).hidden=x!==t;document.getElementById("t-"+x).setAttribute("aria-selected",x===t)});}
+  tabs.forEach(t=>document.getElementById("t-"+t).addEventListener("click",()=>{go(t);try{history.replaceState(null,"","#"+t)}catch(e){location.hash=t}}));
+  addEventListener("hashchange",()=>go(location.hash.slice(1)));
+  go(location.hash.slice(1));
+})();
 </script>
 </body>
 </html>
