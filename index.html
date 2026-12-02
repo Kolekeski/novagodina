@@ -30,6 +30,7 @@ ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px
 li{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--bg);border-radius:10px}
 li .e{font-size:26px;line-height:1;flex:none;width:34px;text-align:center}
 li .t{flex:1;min-width:0;font-weight:500}
+li .q{color:var(--muted);font-size:14px;white-space:nowrap}
 .none{color:var(--muted);font-style:italic;padding:6px 2px}
 .total{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1d0f09;border-radius:12px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
 .total b{font-family:var(--display);font-size:30px}
@@ -54,7 +55,7 @@ tr.me td{background:var(--soft)}
 <section id="mine" class="card" hidden>
   <p class="greet" id="greet"></p>
   <div class="chips" id="chips"></div>
-  <div><h2>Месо</h2><ul id="meat"></ul></div>
+  <div><h2>Месо</h2><ul id="meat"></ul><p class="note" id="meatnote" style="margin-top:8px">Вкупно околу 300 г месо по човек, поделено на она што си го избрал/а. Колку повеќе видови избереш, толку помалку од секој.</p></div>
   <div><h2>Прилози</h2><ul id="sides"></ul></div>
   <div class="total"><span>За плаќање</span><b id="sum"></b></div>
   <p class="note" id="mnote"></p>
@@ -68,6 +69,7 @@ tr.me td{background:var(--soft)}
 const BASE="https://docs.google.com/spreadsheets/d/e/2PACX-1vTWcMYVg2G5KA1MxiaaaOkJONZ3498xKXXsfj86F73WwBHUi4DjNABQp6aD-0J8pdCUzM2Zu1qWedcb/pub?output=csv&gid=";
 const GID={meso:"1414121506",prilozi:"471133899",vkupno:"272100212"};
 const PAY={meat:490,moreMeat:530,sidesOnly:330};
+const PORTION=300,PORTION_MORE=450; /* грама месо по човек вкупно, поделено на избраното месо */
 const EMO={"Свински ребра":"🍖","Свински увијаци":"🥓","Пилешки колбаси":"🌭","Ќебапи":"🍢","Свински ражнички":"🍡","Пилешки стек":"🍗","Плескавици":"🍔","Пилешки крилца":"🍗","Сланина":"🥓","Пилешки увијачи":"🌯","Колбаси со кашкавал":"🧀","Помфрит":"🍟","Лепчиња":"🥖","Тиквички":"🥒","Печурки":"🍄","Поховани":"🍤","Веганско месо":"🌱"};
 const SNAPSHOT={
 "Алекс":{m:["Пилешки колбаси","Ќебапи","Плескавици","Пилешки увијачи"],s:["Помфрит","Лепчиња","Поховани","Веганско месо"]},
@@ -127,7 +129,7 @@ const helpTxt=p=>p.help===true?"Помага на скарата: да":p.help==
 const moreTxt=p=>p.m.length?(p.more?"Да":"Не"):"—";
 const helpCell=p=>p.help===true?"Да":p.help===false?"Не":"—";
 let PEOPLE=SNAPSHOT;
-function li(emo,label){const e=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");a.className="e";a.textContent=emo;b.className="t";b.textContent=label;e.append(a,b);return e}
+function li(emo,label,qty){const e=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");a.className="e";a.textContent=emo;b.className="t";b.textContent=label;e.append(a,b);if(qty){const c=document.createElement("span");c.className="q";c.textContent=qty;e.appendChild(c)}return e}
 function none(ul,t){const e=document.createElement("li"),s=document.createElement("span");s.className="none";s.textContent=t;e.appendChild(s);ul.appendChild(e)}
 function names(){return Object.keys(PEOPLE).sort((a,b)=>a.localeCompare(b,"mk"))}
 function fillSelect(){const sel=$("who"),cur=sel.value;sel.replaceChildren(new Option("— избери име —",""));names().forEach(n=>sel.appendChild(new Option(n,n)));if(PEOPLE[cur])sel.value=cur;else{try{const s=localStorage.getItem("skara-name");if(s&&PEOPLE[s])sel.value=s}catch(e){}}}
@@ -147,7 +149,8 @@ function show(){
   const ch=$("chips");ch.replaceChildren();
   [helpTxt(p),p.m.length?(p.more?"Повеќе месо: да":"Повеќе месо: не"):null].forEach(t=>{if(!t)return;const e=document.createElement("span");e.className="chip";e.textContent=t;ch.appendChild(e)});
   const m=$("meat"),s=$("sides");m.replaceChildren();s.replaceChildren();
-  p.m.length?p.m.forEach(x=>m.appendChild(li(EMO[x]||"•",x))):none(m,"Не си избрал/а месо.");
+  const grams=Math.round((p.more?PORTION_MORE:PORTION)/Math.max(p.m.length,1)/5)*5;
+  p.m.length?p.m.forEach(x=>m.appendChild(li(EMO[x]||"•",x,"~"+grams+" г"))):none(m,"Не си избрал/а месо.");
   p.s.length?p.s.forEach(x=>s.appendChild(li(EMO[x]||"•",x))):none(s,"Не си избрал/а прилози.");
   $("sum").textContent=fmt(pay(p));
   $("mnote").textContent="Иста цена за сите што јадат месо ("+PAY.meat+" ден), а за оние само со прилози "+PAY.sidesOnly+" ден. Ако нешто не е точно, кажи му на Петар.";
