@@ -101,6 +101,8 @@ tr.me td{background:var(--soft)}
 .pleft{margin:0;padding:14px 16px;background:var(--okbg);color:var(--ok);font-weight:600;font-size:16px;border-top:1px solid var(--line)}
 .pleft b{font-family:var(--display);font-size:20px}
 .maplink{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:12px 14px;border:1.5px solid var(--accent);border-radius:12px;color:var(--accent);font-weight:600;text-decoration:none;background:var(--surface)}
+.chip-link{display:inline-block;margin-top:6px;padding:5px 11px;border:1.5px solid var(--accent);border-radius:999px;color:var(--accent);font-weight:600;font-size:13px;text-decoration:none;background:var(--surface)}
+.chip-link:hover,.chip-link:focus-visible{background:var(--soft)}
 .maplink:hover,.maplink:focus-visible{background:var(--soft)}
 #tab-vila .whoc{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;margin:0}
 </style>
@@ -263,7 +265,7 @@ function show(){
   const grams=Math.round((p.more?PORTION_MORE:PORTION)/Math.max(p.m.length,1)/5)*5;
   p.m.length?p.m.forEach(x=>m.appendChild(li(EMO[x]||"•",x,"~"+grams+" г"))):none(m,"Не си избрал/а месо.");
   const k=Math.min(1,2.5/Math.max(p.s.length,1)),g5=v=>"~"+(Math.round(v*k/5)*5)+" г";
-  const sideQ=x=>{if(x==="Помфрит")return g5(200);if(x==="Лепчиња")return"1 парче";if(x==="Тиквички")return g5(200);if(x==="Печурки")return g5(150);if(x==="Поховани")return"даска (делиме)";if(x==="Веганско месо")return!p.m.length?"2 плескавици (220 г)":"1 плескавица (110 г)";return""};
+  const sideQ=x=>{if(x==="Помфрит")return"1 порција";if(x==="Лепчиња")return"1 парче";if(x==="Тиквички")return g5(200);if(x==="Печурки")return g5(100);if(x==="Поховани")return"даска (делиме)";if(x==="Веганско месо")return!p.m.length?"2 плескавици (220 г)":"1 плескавица (110 г)";return""};
   p.s.length?p.s.forEach(x=>s.appendChild(li(EMO[x]||"•",x,sideQ(x)))):none(s,"Не си избрал/а прилози.");
   $("sum").textContent=fmt(pay(p));
   $("mnote").textContent="Цена за сите што јадат месо: "+PAY.meat+" ден (со повеќе месо "+PAY.moreMeat+" ден), а за оние само со прилози "+PAY.sidesOnly+" ден. Ако нешто не е точно, кажи му на Петар.";
@@ -395,10 +397,13 @@ addEventListener("skara-ready",()=>{if(LAST)render(LAST[0],LAST[1])});
     return out.length?out:null;
   }
   const nfmt=v=>String(Math.round(v*100)/100).replace(".",",");
+  const CHESHMA="https://maps.app.goo.gl/iT484YUsjxM1aiLNA";
+  const LINKS={"Помфрит":["📍 Скара на жар Чешма",CHESHMA],"Лепчиња":["📍 Скара на жар Чешма",CHESHMA],"Веганско месо":["🛒 Кам","https://www.kam.com.mk/categories/rastitelni-burgeri-2-100gr"],"Печурки":["🛒 Кам","https://kam.com.mk/categories/svez-zelencuk/pecurki-svezi-400gr-sani-fantazi"],"Тиквички":["🛒 Кам","https://kam.com.mk/categories/tikvica"],"Поховани":["📞 Две сестричиња — Instagram","https://www.instagram.com/dve.sestricinja"]};
   function item(ul,emo,name,qty,detail,bought){
     const li=document.createElement("li"),cb=document.createElement("input"),t=document.createElement("span"),q=document.createElement("span"),d=document.createElement("span");
     cb.type="checkbox";cb.checked=!!bought;cb.disabled=true;cb.setAttribute("aria-label",(bought?"Купено: ":"Не е купено: ")+name);
     t.className="t";t.textContent=emo+" "+name;q.className="q";q.textContent=qty;d.className="d";d.textContent=detail||"";
+    if(LINKS[name]){const a=document.createElement("a");a.className="chip-link";a.href=LINKS[name][1];a.target="_blank";a.rel="noopener";a.textContent=LINKS[name][0]+" →";d.appendChild(document.createElement("br"));d.appendChild(a)}
     li.classList.toggle("done",!!bought);
     li.append(cb,t,q,d);ul.appendChild(li);
   }
@@ -422,7 +427,7 @@ addEventListener("skara-ready",()=>{if(LAST)render(LAST[0],LAST[1])});
       p.m.forEach(x=>{meat[x]=meat[x]||{g:0,n:0};meat[x].g+=g;meat[x].n++});
       const k=Math.min(1,2.5/Math.max(p.s.length,1));
       p.s.forEach(x=>{side[x]=side[x]||{g:0,n:0};side[x].n++;
-        const base={"Помфрит":200,"Тиквички":200,"Печурки":150}[x];
+        const base={"Помфрит":200,"Тиквички":200,"Печурки":100}[x];
         if(base)side[x].g+=base*k;
         else if(x==="Веганско месо")side[x].g+=!p.m.length?300:(p.more?75:150*k)})});
     const mu=$("k-meat");mu.replaceChildren();
