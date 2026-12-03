@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8E%86%3C/text%3E%3C/svg%3E">
 <title>Нова Година — скара и вила</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:#f6f1ea;--surface:#fffdf9;--fg:#2a1d16;--muted:#76675d;--line:#e8dfd5;--accent:#c4411f;--accent2:#f2a33a;--soft:#f8e6dc;--hero1:#2b1710;--hero2:#7a2a14;--yes-bg:#dff1e0;--yes-fg:#1f6b2e;--no-bg:#f6dedb;--no-fg:#9a2c20;--hero-fg:#fff3e6;
+:root{color-scheme:light dark;--bg:#f6f1ea;--surface:#fffdf9;--fg:#2a1d16;--muted:#76675d;--line:#e8dfd5;--accent:#c4411f;--accent2:#f2a33a;--soft:#f8e6dc;--hero1:#2b1710;--hero2:#7a2a14;--gold:#f6cf6a;--grad:linear-gradient(135deg,var(--accent),var(--accent2));--grad-fg:#1d0f09;--yes-bg:#dff1e0;--yes-fg:#1f6b2e;--no-bg:#f6dedb;--no-fg:#9a2c20;--hero-fg:#fff3e6;
 --display:"Space Grotesk",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root{--bg:#171210;--surface:#231b17;--fg:#f5ece4;--muted:#b4a499;--line:#3a2f28;--accent:#f0804f;--accent2:#f2b24f;--soft:#3a2720;--hero2:#8a321a;--yes-bg:#1f3a24;--yes-fg:#8fd69a;--no-bg:#40231f;--no-fg:#f0a49a}}
+@media (prefers-color-scheme:dark){:root{--bg:#171210;--surface:#231b17;--fg:#f5ece4;--muted:#b4a499;--line:#3a2f28;--accent:#f0804f;--accent2:#f2b24f;--soft:#3a2720;--hero1:#1c0f0a;--hero2:#8a321a;--yes-bg:#1f3a24;--yes-fg:#8fd69a;--no-bg:#40231f;--no-fg:#f0a49a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5}
-.hero{background:linear-gradient(160deg,var(--hero1),var(--hero2));color:var(--hero-fg);padding-top:calc(env(safe-area-inset-top,0px) + 34px);padding-bottom:70px}
+.hero{position:relative;overflow:hidden;background:radial-gradient(circle at 82% 18%,rgba(246,207,106,.30),transparent 40%),radial-gradient(1.5px 1.5px at 12% 22%,#fff 99%,transparent),radial-gradient(1px 1px at 28% 60%,#fff 99%,transparent),radial-gradient(2px 2px at 44% 14%,#ffe9a6 99%,transparent),radial-gradient(1px 1px at 58% 70%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 70% 40%,#fff 99%,transparent),radial-gradient(1px 1px at 90% 78%,#ffe9a6 99%,transparent),radial-gradient(1px 1px at 6% 80%,#fff 99%,transparent),radial-gradient(2px 2px at 36% 36%,#fff 99%,transparent),linear-gradient(160deg,var(--hero1),var(--hero2));color:var(--hero-fg);padding-top:calc(env(safe-area-inset-top,0px) + 34px);padding-bottom:70px}
 .wrap{max-width:620px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .fire{font-size:44px;line-height:1;margin-bottom:10px}
-h1{font-family:var(--display);font-size:clamp(30px,8vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+.hero::after{content:"🥂 ✨";position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 26px);font-size:34px;letter-spacing:6px;opacity:.9;pointer-events:none}
+h1{color:var(--gold);font-family:var(--display);font-size:clamp(30px,8vw,44px);line-height:1.05;margin:0;text-wrap:balance}
 .sub{margin:10px 0 0;color:#f3d9c4;max-width:44ch}
 main{max-width:620px;margin:-44px auto 0;display:flex;flex-direction:column;gap:22px;padding-bottom:48px}
 .pick{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
@@ -38,7 +39,7 @@ li .e{font-size:26px;line-height:1;flex:none;width:34px;text-align:center}
 li .t{flex:1;min-width:0;font-weight:500}
 li .q{color:var(--muted);font-size:14px;white-space:nowrap}
 .none{color:var(--muted);font-style:italic;padding:6px 2px}
-.total{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1d0f09;border-radius:12px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
+.total{background:var(--grad);color:var(--grad-fg);border-radius:12px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
 .total b{font-family:var(--display);font-size:30px}
 .note{font-size:13px;color:var(--muted);margin:0}
 .change{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1.5px solid var(--accent);border-radius:12px;color:var(--fg);text-decoration:none;background:var(--surface)}
@@ -57,7 +58,7 @@ tr.me td{background:var(--soft)}
 .tab{display:flex;flex-direction:column;gap:22px}
 .tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
 .tabs button{flex:1;font:inherit;font-weight:600;font-size:15px;padding:11px 8px;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
-.tabs button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1d0f09}
+.tabs button[aria-selected="true"]{background:var(--grad);color:var(--grad-fg)}
 .tabs button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #tab-vila .big{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 #tab-vila .big b{font-family:var(--display);font-size:34px}
@@ -114,7 +115,7 @@ tr.me td{background:var(--soft)}
 </style>
 </head>
 <body>
-<header class="hero"><div class="wrap"><div class="fire">🔥</div><h1>Нова Година</h1><p class="sub">Скара: што си нарачал и колку да платиш. Вила: кој колку платил. Купување: што да се земе од продавница.</p></div></header>
+<header class="hero"><div class="wrap"><div class="fire">🎆</div><h1>Нова Година</h1><p class="sub">Скара: што си нарачал и колку да платиш. Вила: кој колку платил. Купување: што да се земе од продавница.</p></div></header>
 <main class="wrap">
 <div class="tabs" role="tablist"><button role="tab" id="t-skara" aria-selected="true" data-t="skara">Скара</button><button role="tab" id="t-vila" aria-selected="false" data-t="vila">Вила</button><button role="tab" id="t-kupi" aria-selected="false" data-t="kupi">Купување</button></div>
 <div class="tab" id="tab-skara">
@@ -474,7 +475,7 @@ addEventListener("skara-ready",()=>{if(LAST)render(LAST[0],LAST[1])});
 (function(){
   const tabs=["skara","vila","kupi"];
   function go(t){if(!tabs.includes(t))t="skara";tabs.forEach(x=>{document.getElementById("tab-"+x).hidden=x!==t;document.getElementById("t-"+x).setAttribute("aria-selected",x===t)});}
-  tabs.forEach(t=>document.getElementById("t-"+t).addEventListener("click",()=>{go(t);try{history.replaceState(null,"","#"+t)}catch(e){location.hash=t}}));
+  tabs.forEach(t=>document.getElementById("t-"+t).addEventListener("click",()=>{go(t);try{history.replaceState(null,"",t==="skara"?location.pathname+location.search:"#"+t)}catch(e){location.hash=t}}));
   addEventListener("hashchange",()=>go(location.hash.slice(1)));
   go(location.hash.slice(1));
 })();
