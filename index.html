@@ -382,7 +382,7 @@ addEventListener("skara-ready",()=>{if(LAST)render(LAST[0],LAST[1])});
     const out=[];let k=-1,i=rows.findIndex(r=>(k=r.findIndex(c=>c.trim()===title))>=0);
     if(i<0)return null;
     for(i+=2;i<rows.length;i++){const r=rows[i],n=(r[k]||"").trim();if(!n)break;
-      out.push({n,q:parseFloat(String(r[k+1]||"").replace(/[^\d.\-]/g,"")),u:(r[k+2]||"").trim(),b:String(r[k+3]||"").trim().toUpperCase()==="TRUE"})}
+      out.push({n,q:parseFloat(String(r[k+1]||"").replace(/[^\d.\-]/g,"")),u:(r[k+2]||"").trim(),b:String(r[k+3]||"").trim().toUpperCase()==="TRUE",p:parseFloat(String(r[k+4]||"").replace(/[^\d.\-]/g,""))})}
     return out.length?out:null;
   }
   const nfmt=v=>String(Math.round(v*100)/100).replace(".",",");
@@ -393,13 +393,15 @@ addEventListener("skara-ready",()=>{if(LAST)render(LAST[0],LAST[1])});
     li.classList.toggle("done",!!bought);
     li.append(cb,t,q,d);ul.appendChild(li);
   }
+  const pr=x=>x.p>0?"Цена: околу "+Math.round(x.p).toLocaleString("en-US").replace(/,/g," ")+" ден":"";
   function fromSheet(){
     const mu=$("k-meat"),su=$("k-sides");mu.replaceChildren();su.replaceChildren();
     let nb=0,nt=0;
-    SHEET.meat.filter(x=>x.q>0).forEach(x=>{nt++;if(x.b)nb++;item(mu,EMO[x.n]||"",x.n,x.u==="г"||!x.u?kgfmt(Math.round(x.q)):nfmt(x.q)+" "+x.u,"",x.b)});
-    SHEET.sides.filter(x=>x.q>0).forEach(x=>{nt++;if(x.b)nb++;item(su,EMO[x.n]||"",x.n,nfmt(x.q)+" "+x.u,"",x.b)});
+    SHEET.meat.filter(x=>x.q>0).forEach(x=>{nt++;if(x.b)nb++;item(mu,EMO[x.n]||"",x.n,x.u==="г"||!x.u?kgfmt(Math.round(x.q)):nfmt(x.q)+" "+x.u,pr(x),x.b)});
+    SHEET.sides.filter(x=>x.q>0).forEach(x=>{nt++;if(x.b)nb++;item(su,EMO[x.n]||"",x.n,nfmt(x.q)+" "+x.u,pr(x),x.b)});
     const tg=SHEET.meat.filter(x=>x.q>0).reduce((s,x)=>s+(x.u==="г"||!x.u?x.q:0),0);
-    $("k-meatnote").textContent="Вкупно месо: околу "+kgfmt(Math.round(tg))+". Купено: "+nb+" од "+nt+".";
+    const sm=a=>a.filter(x=>x.q>0).reduce((t,x)=>t+(x.p>0?x.p:0),0),fm=v=>Math.round(v).toLocaleString("en-US").replace(/,/g," ")+" ден";
+    $("k-meatnote").textContent="Вкупно месо: околу "+kgfmt(Math.round(tg))+" (околу "+fm(sm(SHEET.meat))+"). Прилози: околу "+fm(sm(SHEET.sides))+". Купено: "+nb+" од "+nt+".";
     $("k-foot").textContent="Количините и што е купено се земаат од Google Sheet-от (табот „Вкупно“). Штиклирањето се прави само таму, а тука се гледа. Освежување на секои неколку минути.";
   }
   function build(){
