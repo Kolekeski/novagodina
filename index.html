@@ -100,6 +100,8 @@ tr.me td{background:var(--soft)}
 .drink .demo{font-size:44px;line-height:1}
 .pleft{margin:0;padding:14px 16px;background:var(--okbg);color:var(--ok);font-weight:600;font-size:16px;border-top:1px solid var(--line)}
 .pleft b{font-family:var(--display);font-size:20px}
+.maplink{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:12px 14px;border:1.5px solid var(--accent);border-radius:12px;color:var(--accent);font-weight:600;text-decoration:none;background:var(--surface)}
+.maplink:hover,.maplink:focus-visible{background:var(--soft)}
 #tab-vila .whoc{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;margin:0}
 </style>
 </head>
@@ -128,7 +130,7 @@ tr.me td{background:var(--soft)}
 </section>
 </div>
 <div class="tab" id="tab-kupi" hidden>
-<section class="card"><h2>Месо — за купување</h2><p class="note" id="k-meatnote" style="margin:-4px 0 12px"></p><ul id="k-meat" class="klist"></ul></section>
+<section class="card"><h2>Месо — за купување</h2><p class="note" id="k-meatnote" style="margin:-4px 0 12px"></p><a class="maplink" href="https://maps.app.goo.gl/ZTgdHWhpX1HCnGMY6" target="_blank" rel="noopener">📍 Маргир — отвори локација на мапа →</a><ul id="k-meat" class="klist"></ul></section>
 <section class="card"><h2>Прилози — за купување</h2><ul id="k-sides" class="klist"></ul></section>
 <p class="note" id="k-foot"></p>
 </div>
@@ -261,7 +263,7 @@ function show(){
   const grams=Math.round((p.more?PORTION_MORE:PORTION)/Math.max(p.m.length,1)/5)*5;
   p.m.length?p.m.forEach(x=>m.appendChild(li(EMO[x]||"•",x,"~"+grams+" г"))):none(m,"Не си избрал/а месо.");
   const k=Math.min(1,2.5/Math.max(p.s.length,1)),g5=v=>"~"+(Math.round(v*k/5)*5)+" г";
-  const sideQ=x=>{if(x==="Помфрит")return g5(200);if(x==="Лепчиња")return"1 парче";if(x==="Тиквички")return g5(200);if(x==="Печурки")return g5(150);if(x==="Поховани")return"даска (делиме)";if(x==="Веганско месо")return!p.m.length?"~300 г":(p.more?"~75 г":g5(150));return""};
+  const sideQ=x=>{if(x==="Помфрит")return g5(200);if(x==="Лепчиња")return"1 парче";if(x==="Тиквички")return g5(200);if(x==="Печурки")return g5(150);if(x==="Поховани")return"даска (делиме)";if(x==="Веганско месо")return!p.m.length?"2 плескавици (220 г)":"1 плескавица (110 г)";return""};
   p.s.length?p.s.forEach(x=>s.appendChild(li(EMO[x]||"•",x,sideQ(x)))):none(s,"Не си избрал/а прилози.");
   $("sum").textContent=fmt(pay(p));
   $("mnote").textContent="Цена за сите што јадат месо: "+PAY.meat+" ден (со повеќе месо "+PAY.moreMeat+" ден), а за оние само со прилози "+PAY.sidesOnly+" ден. Ако нешто не е точно, кажи му на Петар.";
