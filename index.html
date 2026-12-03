@@ -154,7 +154,7 @@ tr.me td{background:var(--soft)}
 const BASE="https://docs.google.com/spreadsheets/d/e/2PACX-1vTWcMYVg2G5KA1MxiaaaOkJONZ3498xKXXsfj86F73WwBHUi4DjNABQp6aD-0J8pdCUzM2Zu1qWedcb/pub?output=csv&gid=";
 const GID={meso:"1414121506",prilozi:"471133899",vkupno:"272100212"};
 const PAY={meat:500,moreMeat:550,sidesOnly:350};
-const PORTION=300,PORTION_MORE=450; /* грама месо по човек вкупно, поделено на избраното месо */
+let PORTION=300,PORTION_MORE=450; /* грама месо по човек вкупно, поделено на избраното месо */
 const EMO={"Свински ребра":"🍖","Свински увијаци":"🥓","Пилешки колбаси":"🌭","Ќебапи":"🍢","Свински ражнички":"🍡","Пилешки стек":"🍗","Плескавици":"🍔","Пилешки крилца":"🍗","Сланина":"🥓","Пилешки увијачи":"🌯","Колбаси со кашкавал":"🧀","Помфрит":"🍟","Лепчиња":"🥖","Тиквички":"🥒","Печурки":"🍄","Поховани":"🍤","Веганско месо":"🌱"};
 const SNAPSHOT={
 "Алекс":{m:["Пилешки колбаси","Ќебапи","Плескавици","Пилешки увијачи"],s:["Помфрит","Лепчиња","Поховани","Веганско месо"]},
@@ -206,6 +206,22 @@ function readCoef(rows){
   return out;
 }
 let LEFT=null,NOTE="";
+let SIDE_P={"Помфрит":1,"Лепчиња":1,"Тиквички":200,"Печурки":100};
+/* Месо: „Планирана порција по човек (г)“ + „Повеќе месо (+150 г)“; Прилози: колона „Порција по лице“. */
+function readPortions(mrows,prows){
+  const nv=x=>{const v=parseFloat(String(x||"").replace(/[^\d.\-]/g,""));return isNaN(v)?null:v};
+  try{
+    for(let i=0;i<mrows.length-1;i++){const k=mrows[i].findIndex(x=>x.trim().startsWith("Планирана порција"));
+      if(k>=0){const v=nv(mrows[i+1][k]);if(v>0){PORTION=v;PORTION_MORE=v+150}break}}
+    for(const r of mrows){const t=r.find(x=>/Повеќе месо/.test(x)&&/\+\s*\d+/.test(x));if(t){const inc=nv(t.match(/\+\s*(\d+)/)[1]);if(inc>0)PORTION_MORE=PORTION+inc;break}}
+  }catch(e){}
+  try{
+    const hi=prows.findIndex(r=>r.some(x=>x.trim()==="Категорија")&&r.some(x=>x.trim().startsWith("Порција по лице")));
+    if(hi>=0){const cc=prows[hi].findIndex(x=>x.trim()==="Категорија"),pc=prows[hi].findIndex(x=>x.trim().startsWith("Порција по лице"));
+      for(let i=hi+1;i<prows.length;i++){const n=(prows[i][cc]||"").trim();if(!n||n.toUpperCase().startsWith("ВКУПНО"))break;
+        const v=nv(prows[i][pc]);if(v>0&&n in SIDE_P)SIDE_P[n]=v}}
+  }catch(e){}
+}
 /* Табот „Вкупно“: цени (ред под „Стандардно месо…“) и „Остаток за пијалок“. */
 function readPrices(rows){
   const nv=x=>{const v=parseFloat(String(x||"").replace(/[^\d.\-]/g,""));return isNaN(v)?null:v};
@@ -228,7 +244,8 @@ async function load(){
   const [a,b,c]=await Promise.all([fetch(BASE+GID.meso),fetch(BASE+GID.prilozi),fetch(BASE+GID.vkupno).catch(()=>null)]);
   if(!a.ok||!b.ok)throw new Error("http");
   const mrows=parseCSV(await a.text());try{COEFS=readCoef(mrows)}catch(e){}try{KG=readKg(mrows)}catch(e){}
-  const m=readMatrix(mrows),s=readMatrix(parseCSV(await b.text()));
+  const prows=parseCSV(await b.text());readPortions(mrows,prows);
+  const m=readMatrix(mrows),s=readMatrix(prows);
   let help={};try{if(c&&c.ok){const vr=parseCSV(await c.text());help=readHelpers(vr);readPrices(vr)}}catch(e){}
   const names=new Set([...Object.keys(m),...Object.keys(s)]),people={};
   names.forEach(n=>{people[n]={m:(m[n]||{picks:[]}).picks,s:(s[n]||{picks:[]}).picks,more:!!(m[n]&&m[n].more),help:help[n]}});
@@ -265,7 +282,7 @@ function show(){
   const grams=Math.round((p.more?PORTION_MORE:PORTION)/Math.max(p.m.length,1)/5)*5;
   p.m.length?p.m.forEach(x=>m.appendChild(li(EMO[x]||"•",x,"~"+grams+" г"))):none(m,"Не си избрал/а месо.");
   const k=Math.min(1,2.5/Math.max(p.s.length,1)),g5=v=>"~"+(Math.round(v*k/5)*5)+" г";
-  const sideQ=x=>{if(x==="Помфрит")return"1 порција";if(x==="Лепчиња")return"1 парче";if(x==="Тиквички")return g5(200);if(x==="Печурки")return g5(100);if(x==="Поховани")return"даска (делиме)";if(x==="Веганско месо")return!p.m.length?"2 плескавици (220 г)":"1 плескавица (110 г)";return""};
+  const sideQ=x=>{if(x==="Помфрит")return SIDE_P["Помфрит"]==1?"1 порција":SIDE_P["Помфрит"]+" порции";if(x==="Лепчиња")return SIDE_P["Лепчиња"]==1?"1 парче":SIDE_P["Лепчиња"]+" парчиња";if(x==="Тиквички")return g5(SIDE_P["Тиквички"]);if(x==="Печурки")return g5(SIDE_P["Печурки"]);if(x==="Поховани")return"даска (делиме)";if(x==="Веганско месо")return!p.m.length?"2 плескавици (220 г)":"1 плескавица (110 г)";return""};
   p.s.length?p.s.forEach(x=>s.appendChild(li(EMO[x]||"•",x,sideQ(x)))):none(s,"Не си избрал/а прилози.");
   $("sum").textContent=fmt(pay(p));
   $("mnote").textContent="Цена за сите што јадат месо: "+PAY.meat+" ден (со повеќе месо "+PAY.moreMeat+" ден), а за оние само со прилози "+PAY.sidesOnly+" ден. Ако нешто не е точно, кажи му на Петар.";
@@ -427,7 +444,7 @@ addEventListener("skara-ready",()=>{if(LAST)render(LAST[0],LAST[1])});
       p.m.forEach(x=>{meat[x]=meat[x]||{g:0,n:0};meat[x].g+=g;meat[x].n++});
       const k=Math.min(1,2.5/Math.max(p.s.length,1));
       p.s.forEach(x=>{side[x]=side[x]||{g:0,n:0};side[x].n++;
-        const base={"Помфрит":200,"Тиквички":200,"Печурки":100}[x];
+        const base={"Помфрит":200,"Тиквички":SIDE_P["Тиквички"],"Печурки":SIDE_P["Печурки"]}[x];
         if(base)side[x].g+=base*k;
         else if(x==="Веганско месо")side[x].g+=!p.m.length?300:(p.more?75:150*k)})});
     const mu=$("k-meat");mu.replaceChildren();
