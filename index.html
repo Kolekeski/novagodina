@@ -109,10 +109,6 @@ tr.me td{background:var(--soft)}
 <div class="tabs" role="tablist"><button role="tab" id="t-skara" aria-selected="true" data-t="skara">Скара</button><button role="tab" id="t-vila" aria-selected="false" data-t="vila">Вила</button><button role="tab" id="t-kupi" aria-selected="false" data-t="kupi">Купување</button></div>
 <div class="tab" id="tab-skara">
 <div class="pick"><label for="who">Кој си?</label><select id="who"><option value="">— избери име —</option></select></div>
-<section class="drink" id="prices" hidden>
-  <div class="dtxt"><small>Остаток за пијалок</small><b id="p-left-n"></b><p id="p-note"></p></div>
-  <div class="demo">🥂</div>
-</section>
 <p class="note" id="status">Се вчитуваат податоците…</p>
 
 <section id="mine" class="card" hidden>
@@ -126,6 +122,10 @@ tr.me td{background:var(--soft)}
 <a class="change" href="https://docs.google.com/forms/d/e/1FAIpQLSd5bqoYUJGG8xa3YCOn0bhs7_dYcn35SZJFhez2CHQJPxYgKA/viewform" target="_blank" rel="noopener"><span>Сакаш да смениш нешто или да се откажеш?</span><b>Пополни го формуларот →</b></a>
 <section><h2>Сите заедно</h2><div class="all card"><table id="tbl"></table></div></section>
 <p class="note" id="foot"></p>
+<section class="drink" id="prices" hidden>
+  <div class="dtxt"><small>Остаток за сок</small><b id="p-left-n"></b><p id="p-note"></p></div>
+  <div class="demo">🧃</div>
+</section>
 </div>
 <div class="tab" id="tab-kupi" hidden>
 <section class="card"><h2>Месо — за купување</h2><p class="note" id="k-meatnote" style="margin:-4px 0 12px"></p><ul id="k-meat" class="klist"></ul></section>
@@ -210,7 +210,7 @@ function readPrices(rows){
     const f=pre=>{const k=h.findIndex(x=>x.trim().startsWith(pre));return k>=0?nv(v[k]):null};
     const a=f("Стандардно месо"),b=f("Повеќе месо"),c=f("Само прилози");
     if(a)PAY.meat=a;if(b)PAY.moreMeat=b;if(c)PAY.sidesOnly=c}
-  for(const r of rows){const t=r.find(x=>x.trim().startsWith("* Цените се заокружени"));if(t){NOTE=t.trim().replace(/^\*\s*/,"");break}}
+  for(const r of rows){const t=r.find(x=>x.trim().startsWith("* Цените се заокружени"));if(t){NOTE=t.trim().replace(/^\*\s*/,"").replace(/пијалок/g,"сок");break}}
   for(const r of rows){const k=r.findIndex(x=>x.trim().startsWith("Остаток за пијалок"));if(k>=0){const v=nv(r[k+1]);if(v!==null&&v>=0)LEFT=v;break}}
 }
 async function load(){
@@ -261,7 +261,7 @@ function show(){
   const row=document.querySelector('#tbl tr[data-n="'+CSS.escape(n)+'"]');if(row)row.classList.add("me");
 }
 function render(){fillSelect();renderTable();show();
-  const dr=$("prices");if(LEFT!==null&&LEFT>0){dr.hidden=false;$("p-left-n").textContent="околу "+fmt(LEFT);$("p-note").textContent=NOTE||("Со остатокот од парите ќе земеме пијалок.")}else dr.hidden=true}
+  const dr=$("prices");if(LEFT!==null&&LEFT>0){dr.hidden=false;$("p-left-n").textContent="околу "+fmt(LEFT);$("p-note").textContent=NOTE||("Со остатокот од парите ќе земеме сок.")}else dr.hidden=true}
 $("who").addEventListener("change",show);
 render();
 load().then(p=>{PEOPLE=p;render();dispatchEvent(new Event("skara-ready"));$("status").hidden=true;$("foot").textContent="Податоците се читаат од Google Sheet-от и се освежуваат сами, обично во рок од неколку минути по промената."})
