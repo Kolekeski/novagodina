@@ -193,7 +193,7 @@ function readHelpers(rows){
   for(let i=hi+1;i<rows.length;i++){const n=(rows[i][nc]||"").trim(),v=(rows[i][hc]||"").trim();if(!n)continue;if(v==="Да"||v==="Не")out[n]=v==="Да"}
   return out;
 }
-let COEFS={};
+let COEFS={},KG={};
 const DEF_COEF={"Свински ребра":2,"Пилешки крилца":2};
 function readCoef(rows){
   const hi=rows.findIndex(r=>r.some(x=>x.trim().startsWith("Категорија"))&&r.some(x=>x.trim().startsWith("Коефициент")));if(hi<0)return {};
@@ -213,10 +213,17 @@ function readPrices(rows){
   for(const r of rows){const t=r.find(x=>x.trim().startsWith("* Цените се заокружени"));if(t){NOTE=t.trim().replace(/^\*\s*/,"").replace(/пијалок/g,"сок");break}}
   for(const r of rows){const k=r.findIndex(x=>x.trim().startsWith("Остаток за пијалок"));if(k>=0){const v=nv(r[k+1]);if(v!==null&&v>=0)LEFT=v;break}}
 }
+/* Месо: табела „Цени — Маргин“ со колона „Маргин ден/кг“ (цена по кило од месарницата). */
+function readKg(rows){
+  const out={};const hi=rows.findIndex(r=>r.some(x=>x.trim().startsWith("Маргин ден/кг")));if(hi<0)return out;
+  const k=rows[hi].findIndex(x=>x.trim().startsWith("Маргин ден/кг"));
+  for(let i=hi+1;i<rows.length;i++){const r=rows[i],n=(r.find(x=>x.trim())||"").trim(),v=parseFloat(String(r[k]||"").replace(/[^\d.\-]/g,""));if(!n)break;if(!isNaN(v))out[n]=v}
+  return out;
+}
 async function load(){
   const [a,b,c]=await Promise.all([fetch(BASE+GID.meso),fetch(BASE+GID.prilozi),fetch(BASE+GID.vkupno).catch(()=>null)]);
   if(!a.ok||!b.ok)throw new Error("http");
-  const mrows=parseCSV(await a.text());try{COEFS=readCoef(mrows)}catch(e){}
+  const mrows=parseCSV(await a.text());try{COEFS=readCoef(mrows)}catch(e){}try{KG=readKg(mrows)}catch(e){}
   const m=readMatrix(mrows),s=readMatrix(parseCSV(await b.text()));
   let help={};try{if(c&&c.ok){const vr=parseCSV(await c.text());help=readHelpers(vr);readPrices(vr)}}catch(e){}
   const names=new Set([...Object.keys(m),...Object.keys(s)]),people={};
@@ -397,7 +404,7 @@ addEventListener("skara-ready",()=>{if(LAST)render(LAST[0],LAST[1])});
   function fromSheet(){
     const mu=$("k-meat"),su=$("k-sides");mu.replaceChildren();su.replaceChildren();
     let nb=0,nt=0;
-    SHEET.meat.filter(x=>x.q>0).forEach(x=>{nt++;if(x.b)nb++;item(mu,EMO[x.n]||"",x.n,x.u==="г"||!x.u?kgfmt(Math.round(x.q)):nfmt(x.q)+" "+x.u,pr(x),x.b)});
+    SHEET.meat.filter(x=>x.q>0).forEach(x=>{nt++;if(x.b)nb++;item(mu,EMO[x.n]||"",x.n,x.u==="г"||!x.u?kgfmt(Math.round(x.q)):nfmt(x.q)+" "+x.u,pr(x)+(KG[x.n]?(pr(x)?" · ":"")+Math.round(KG[x.n])+" ден/кг":""),x.b)});
     SHEET.sides.filter(x=>x.q>0).forEach(x=>{nt++;if(x.b)nb++;item(su,EMO[x.n]||"",x.n,nfmt(x.q)+" "+x.u,pr(x),x.b)});
     const tg=SHEET.meat.filter(x=>x.q>0).reduce((s,x)=>s+(x.u==="г"||!x.u?x.q:0),0);
     const sm=a=>a.filter(x=>x.q>0).reduce((t,x)=>t+(x.p>0?x.p:0),0),fm=v=>Math.round(v).toLocaleString("en-US").replace(/,/g," ")+" ден";
