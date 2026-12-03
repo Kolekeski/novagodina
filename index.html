@@ -86,6 +86,20 @@ tr.me td{background:var(--soft)}
 #tab-kupi li .q{color:var(--fg);font-family:var(--display);font-weight:700;font-size:17px;text-align:right;white-space:nowrap}
 #tab-kupi li .d{grid-column:2/4;color:var(--muted);font-size:13px}
 #tab-kupi li.done .t,#tab-kupi li.done .q{text-decoration:line-through;opacity:.5}
+.prices{background:var(--surface);border:1.5px solid var(--accent);border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.prices h2{margin:0;padding:12px 16px;background:var(--soft);color:var(--fg)}
+.ptiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;padding:14px 16px}
+.ptile{background:var(--bg);border-radius:10px;padding:10px 12px}
+.ptile small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+.ptile b{font-family:var(--display);font-size:20px;white-space:nowrap}
+.ptile em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:2px}
+.drink{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-radius:14px;background:linear-gradient(135deg,var(--ok),#1f5a39);color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.drink small{display:block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.drink b{font-family:var(--display);font-size:38px;line-height:1.1}
+.drink p{margin:6px 0 0;font-size:14px;line-height:1.4;opacity:.95}
+.drink .demo{font-size:44px;line-height:1}
+.pleft{margin:0;padding:14px 16px;background:var(--okbg);color:var(--ok);font-weight:600;font-size:16px;border-top:1px solid var(--line)}
+.pleft b{font-family:var(--display);font-size:20px}
 #tab-vila .whoc{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;margin:0}
 </style>
 </head>
@@ -95,7 +109,12 @@ tr.me td{background:var(--soft)}
 <div class="tabs" role="tablist"><button role="tab" id="t-skara" aria-selected="true" data-t="skara">Скара</button><button role="tab" id="t-vila" aria-selected="false" data-t="vila">Вила</button><button role="tab" id="t-kupi" aria-selected="false" data-t="kupi">Купување</button></div>
 <div class="tab" id="tab-skara">
 <div class="pick"><label for="who">Кој си?</label><select id="who"><option value="">— избери име —</option></select></div>
+<section class="drink" id="prices" hidden>
+  <div class="dtxt"><small>Остаток за пијалок</small><b id="p-left-n"></b><p id="p-note"></p></div>
+  <div class="demo">🥂</div>
+</section>
 <p class="note" id="status">Се вчитуваат податоците…</p>
+
 <section id="mine" class="card" hidden>
   <p class="greet" id="greet"></p>
   <div class="chips" id="chips"></div>
@@ -105,7 +124,7 @@ tr.me td{background:var(--soft)}
   <p class="note" id="mnote"></p>
 </section>
 <a class="change" href="https://docs.google.com/forms/d/e/1FAIpQLSd5bqoYUJGG8xa3YCOn0bhs7_dYcn35SZJFhez2CHQJPxYgKA/viewform" target="_blank" rel="noopener"><span>Сакаш да смениш нешто или да се откажеш?</span><b>Пополни го формуларот →</b></a>
-<section><h2>Сите заедно</h2><div class="all card"><table id="tbl"></table></div><p class="note" id="leftover" hidden style="margin-top:10px"></p></section>
+<section><h2>Сите заедно</h2><div class="all card"><table id="tbl"></table></div></section>
 <p class="note" id="foot"></p>
 </div>
 <div class="tab" id="tab-kupi" hidden>
@@ -182,7 +201,7 @@ function readCoef(rows){
   for(let i=hi+1;i<rows.length;i++){const n=(rows[i][cc]||"").trim();if(!n||n.toUpperCase().startsWith("ВКУПНО"))break;const v=parseFloat(String(rows[i][kc]).replace(",","."));if(!isNaN(v))out[n]=v}
   return out;
 }
-let LEFT=null;
+let LEFT=null,NOTE="";
 /* Табот „Вкупно“: цени (ред под „Стандардно месо…“) и „Остаток за пијалок“. */
 function readPrices(rows){
   const nv=x=>{const v=parseFloat(String(x||"").replace(/[^\d.\-]/g,""));return isNaN(v)?null:v};
@@ -191,6 +210,7 @@ function readPrices(rows){
     const f=pre=>{const k=h.findIndex(x=>x.trim().startsWith(pre));return k>=0?nv(v[k]):null};
     const a=f("Стандардно месо"),b=f("Повеќе месо"),c=f("Само прилози");
     if(a)PAY.meat=a;if(b)PAY.moreMeat=b;if(c)PAY.sidesOnly=c}
+  for(const r of rows){const t=r.find(x=>x.trim().startsWith("* Цените се заокружени"));if(t){NOTE=t.trim().replace(/^\*\s*/,"");break}}
   for(const r of rows){const k=r.findIndex(x=>x.trim().startsWith("Остаток за пијалок"));if(k>=0){const v=nv(r[k+1]);if(v!==null&&v>=0)LEFT=v;break}}
 }
 async function load(){
@@ -237,10 +257,11 @@ function show(){
   const sideQ=x=>{if(x==="Помфрит")return g5(200);if(x==="Лепчиња")return"1 парче";if(x==="Тиквички")return g5(200);if(x==="Печурки")return g5(150);if(x==="Поховани")return"даска (делиме)";if(x==="Веганско месо")return!p.m.length?"~300 г":(p.more?"~75 г":g5(150));return""};
   p.s.length?p.s.forEach(x=>s.appendChild(li(EMO[x]||"•",x,sideQ(x)))):none(s,"Не си избрал/а прилози.");
   $("sum").textContent=fmt(pay(p));
-  $("mnote").textContent="Цена за сите што јадат месо: "+PAY.meat+" ден (со повеќе месо "+PAY.moreMeat+" ден), а за оние само со прилози "+PAY.sidesOnly+" ден."+(LEFT!==null?" Со остатокот од парите (околу "+fmt(LEFT)+") ќе земеме пијалок.":"")+" Ако нешто не е точно, кажи му на Петар.";
+  $("mnote").textContent="Цена за сите што јадат месо: "+PAY.meat+" ден (со повеќе месо "+PAY.moreMeat+" ден), а за оние само со прилози "+PAY.sidesOnly+" ден. Ако нешто не е точно, кажи му на Петар.";
   const row=document.querySelector('#tbl tr[data-n="'+CSS.escape(n)+'"]');if(row)row.classList.add("me");
 }
-function render(){fillSelect();renderTable();show();const lo=$("leftover");if(LEFT!==null){lo.hidden=false;lo.textContent="Со остатокот од парите (околу "+fmt(LEFT)+") ќе земеме пијалок."}else lo.hidden=true}
+function render(){fillSelect();renderTable();show();
+  const dr=$("prices");if(LEFT!==null&&LEFT>0){dr.hidden=false;$("p-left-n").textContent="околу "+fmt(LEFT);$("p-note").textContent=NOTE||("Со остатокот од парите ќе земеме пијалок.")}else dr.hidden=true}
 $("who").addEventListener("change",show);
 render();
 load().then(p=>{PEOPLE=p;render();dispatchEvent(new Event("skara-ready"));$("status").hidden=true;$("foot").textContent="Податоците се читаат од Google Sheet-от и се освежуваат сами, обично во рок од неколку минути по промената."})
