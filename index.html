@@ -369,7 +369,7 @@ function render(d,live){
     row("Ако сме повеќе учесници","остатокот од парите ќе биде вратен","good");
   }
   const col=P.find(p=>/собира/i.test(p.note));
-  if(col){$("v-collector").hidden=false;$("v-collector").textContent="Парите се даваат кај "+col.n+", таа ги собира."}
+  if(col){$("v-collector").hidden=false;$("v-collector").textContent="Парите се даваат кај "+col.n+(/\.$/.test(col.n)?" ":". ")+"Таа ги собира."}
   const ul=$("v-list");ul.replaceChildren();
   [...P].sort((a,b)=>(b.paid>0)-(a.paid>0)).forEach(p=>{
     const li=document.createElement("li"),nm=document.createElement("span"),a=document.createElement("span"),dd=document.createElement("span"),s=document.createElement("span");
