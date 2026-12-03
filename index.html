@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E">
 <title>Нова Година — скара и вила</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:#f6f1ea;--surface:#fffdf9;--fg:#2a1d16;--muted:#76675d;--line:#e8dfd5;--accent:#c4411f;--accent2:#f2a33a;--soft:#f8e6dc;--hero1:#2b1710;--hero2:#7a2a14;--hero-fg:#fff3e6;
+:root{color-scheme:light dark;--bg:#f6f1ea;--surface:#fffdf9;--fg:#2a1d16;--muted:#76675d;--line:#e8dfd5;--accent:#c4411f;--accent2:#f2a33a;--soft:#f8e6dc;--hero1:#2b1710;--hero2:#7a2a14;--yes-bg:#dff1e0;--yes-fg:#1f6b2e;--no-bg:#f6dedb;--no-fg:#9a2c20;--hero-fg:#fff3e6;
 --display:"Space Grotesk",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root{--bg:#171210;--surface:#231b17;--fg:#f5ece4;--muted:#b4a499;--line:#3a2f28;--accent:#f0804f;--accent2:#f2b24f;--soft:#3a2720;--hero2:#8a321a}}
+@media (prefers-color-scheme:dark){:root{--bg:#171210;--surface:#231b17;--fg:#f5ece4;--muted:#b4a499;--line:#3a2f28;--accent:#f0804f;--accent2:#f2b24f;--soft:#3a2720;--hero2:#8a321a;--yes-bg:#1f3a24;--yes-fg:#8fd69a;--no-bg:#40231f;--no-fg:#f0a49a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5}
 .hero{background:linear-gradient(160deg,var(--hero1),var(--hero2));color:var(--hero-fg);padding-top:calc(env(safe-area-inset-top,0px) + 34px);padding-bottom:70px}
@@ -25,6 +26,11 @@ h2{font-family:var(--display);font-size:13px;letter-spacing:.08em;text-transform
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:20px;min-width:0}
 .greet{font-family:var(--display);font-size:24px;margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:-8px}
+.yn{display:inline-block;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.yn.yes{background:var(--yes-bg);color:var(--yes-fg)}
+.yn.no{background:var(--no-bg);color:var(--no-fg)}
+.chip.yes{background:var(--yes-bg);color:var(--yes-fg);border-color:transparent}
+.chip.no{background:var(--no-bg);color:var(--no-fg);border-color:transparent}
 .chip{font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--soft);color:var(--fg);border:1px solid var(--line)}
 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 li{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--bg);border-radius:10px}
@@ -267,7 +273,7 @@ function renderTable(){
   const t=$("tbl");t.replaceChildren();
   const hd=document.createElement("tr");["Име","Месо","Прилози","Повеќе месо","Помага на скарата","За плаќање"].forEach(h=>{const th=document.createElement("th");th.textContent=h;hd.appendChild(th)});t.appendChild(hd);
   names().forEach(n=>{const p=PEOPLE[n],r=document.createElement("tr");r.dataset.n=n;
-    [n,withEmo(p.m),withEmo(p.s),moreTxt(p),helpCell(p),fmt(pay(p))].forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i>=3)td.className="n";r.appendChild(td)});t.appendChild(r)});
+    [n,withEmo(p.m),withEmo(p.s),p.m.length?p.more:null,p.help===true?true:p.help===false?false:null,fmt(pay(p))].forEach((v,i)=>{const td=document.createElement("td");if(i===3||i===4){if(v===null)td.textContent="—";else{const b=document.createElement("span");b.className="yn "+(v?"yes":"no");b.textContent=v?"✅ Да":"❌ Не";td.appendChild(b)}}else td.textContent=v;if(i>=3)td.className="n";r.appendChild(td)});t.appendChild(r)});
 }
 function show(){
   const n=$("who").value;try{localStorage.setItem("skara-name",n)}catch(e){}
@@ -277,7 +283,7 @@ function show(){
   const p=PEOPLE[n];
   $("greet").textContent="Здраво, "+n;
   const ch=$("chips");ch.replaceChildren();
-  [helpTxt(p),p.m.length?(p.more?"Повеќе месо: да":"Повеќе месо: не"):null].forEach(t=>{if(!t)return;const e=document.createElement("span");e.className="chip";e.textContent=t;ch.appendChild(e)});
+  [p.help===null||p.help===undefined?null:[p.help,"Помага на скарата"],p.m.length?[p.more,"Повеќе месо"]:null].forEach(t=>{if(!t)return;const e=document.createElement("span");e.className="chip "+(t[0]?"yes":"no");e.textContent=(t[0]?"✅ ":"❌ ")+t[1]+": "+(t[0]?"да":"не");ch.appendChild(e)});
   const m=$("meat"),s=$("sides");m.replaceChildren();s.replaceChildren();
   const grams=Math.round((p.more?PORTION_MORE:PORTION)/Math.max(p.m.length,1)/5)*5;
   p.m.length?p.m.forEach(x=>m.appendChild(li(EMO[x]||"•",x,"~"+grams+" г"))):none(m,"Не си избрал/а месо.");
