@@ -336,25 +336,25 @@ function parse(rows){
   const h=rows[hi].map(c=>c.trim());
   const col=f=>h.findIndex(f);
   const cN=col(c=>c==="Име"),cP=col(c=>c==="Платено (ден)"),cD=col(c=>c==="Датум"),cNote=col(c=>c==="Забелешка"),
-        cFP=col(c=>c==="Храна: платено (ден)"),cFD=col(c=>c.startsWith("Вила:")&&c.includes("доплата")),cW=col(c=>c.startsWith("Дел ("));
+        cFP=col(c=>c==="Храна: платено (ден)"),cFD=col(c=>c.startsWith("Вила:")&&c.includes("доплата")),cW=col(c=>c.startsWith("Дел (")),cC=col(c=>c.startsWith("Категорија"));
   const people=[],food=[];
   for(let i=hi+1;i<rows.length;i++){const r=rows[i],n=(r[cN]||"").trim();if(!n)continue;
-    people.push({n,paid:num(r[cP]),date:(r[cD]||"").trim(),note:(r[cNote]||"").trim(),due:cFD>=0&&r[cFD]!==""?num(r[cFD]):null,w:cW>=0&&r[cW]!==""?num(r[cW]):1});
+    people.push({n,paid:num(r[cP]),date:(r[cD]||"").trim(),note:(r[cNote]||"").trim(),cat:cC>=0?(r[cC]||"").replace(/\s*\(\d+\)\s*$/,"").trim():"",due:cFD>=0&&r[cFD]!==""?num(r[cFD]):null,w:cW>=0&&r[cW]!==""?num(r[cW]):1});
     if(cFP>=0)food.push({n,paid:num(r[cFP])});}
   let price=0;
   for(const r of rows){const k=r.findIndex(c=>c.trim()==="Цена на вилата");if(k>=0){price=num(r[k+1]);break}}
   const find=l=>{for(const r of rows){const k=r.findIndex(c=>c.trim()===l);if(k>=0)return num(r[k+1])}return null};
-  return{price:price||SNAPSHOT.price,people,food,share:find("Еден дел (цена / луѓе)"),agreed:find("Договорено по човек"),deposit:find("Капара оставена на вилата"),villaLeft:find("Уште за плаќање на вилата")};
+  return{price:price||SNAPSHOT.price,people,food,share:find("Еден дел (цена / луѓе)"),agreed:find("Договорено по човек"),totalPaid:find("Вкупно платено"),deposit:find("Капара оставена на вилата"),villaLeft:find("Уште за плаќање на вилата")};
 }
 function render(d,live){
-  const P=d.people,total=P.reduce((s,p)=>s+p.paid,0),n=P.length,A=d.agreed||1500;
+  const P=d.people,listed=P.reduce((s,p)=>s+p.paid,0),total=Math.max(listed,d.totalPaid||0),cancelled=Math.max(0,total-listed),n=P.length,A=d.agreed||1500;
   const W=p=>p.w==null?1:p.w;
   P.forEach(p=>{p.need=A*W(p);p.rest=Math.max(0,p.need-p.paid)});
   const left=Math.max(0,d.price-total),paidN=P.filter(p=>p.paid>0).length;
   $("v-paid").textContent=fmt(total);$("v-ofTotal").textContent="од "+fmt(d.price);
   $("v-fill").style.width=Math.min(100,total/d.price*100)+"%";
   $("v-stats").innerHTML="";
-  [["Договорено по човек",fmt(A)],["Платиле",paidN+" од "+n],["Останува",fmt(left)]].concat(d.deposit!=null?[["Капара на вилата",fmt(d.deposit)],["Уште за вилата",fmt(d.villaLeft!=null?d.villaLeft:d.price-d.deposit)]]:[]).forEach(([a,b])=>{const e=document.createElement("div");e.className="stat";const s=document.createElement("small");s.textContent=a;const bb=document.createElement("b");bb.textContent=b;e.append(s,bb);$("v-stats").appendChild(e)});
+  [["Договорено по човек",fmt(A)],["Платиле",paidN+" од "+n],["Останува",fmt(left)]].concat(cancelled>0?[["Од отказани (за враќање)",fmt(cancelled)]]:[]).concat(d.deposit!=null?[["Капара на вилата",fmt(d.deposit)],["Уште за вилата",fmt(d.villaLeft!=null?d.villaLeft:d.price-d.deposit)]]:[]).forEach(([a,b])=>{const e=document.createElement("div");e.className="stat";const s=document.createElement("small");s.textContent=a;const bb=document.createElement("b");bb.textContent=b;e.append(s,bb);$("v-stats").appendChild(e)});
   const tw=P.reduce((s,p)=>s+W(p),0),need=d.price/A,missing=Math.ceil(need-tw-1e-9);
   const uc=k=>k==1?"учесник":"учесници",sc=$("v-scen");sc.replaceChildren();
   const row=(l,v,cls)=>{const r=document.createElement("div");r.className="srow";const a=document.createElement("span");a.textContent=l;const b=document.createElement("b");if(cls)b.className=cls;b.textContent=v;r.append(a,b);sc.appendChild(r)};
@@ -375,7 +375,7 @@ function render(d,live){
   [...P].sort((a,b)=>(b.paid>0)-(a.paid>0)).forEach(p=>{
     const li=document.createElement("li"),nm=document.createElement("span"),a=document.createElement("span"),dd=document.createElement("span"),s=document.createElement("span");
     nm.className="n";nm.textContent=p.n;if(p.w!=null&&p.w<1){const h=document.createElement("span");h.className="half";h.textContent=" · не слави до крај (½ дел)";nm.appendChild(h)}a.className="a";a.textContent=p.paid>0?fmt(p.paid):"—";
-    dd.className="d";dd.textContent=[p.paid>0&&p.date?"платено "+p.date:"",p.note&&!/собира/i.test(p.note)&&!(p.w<1&&/слави/i.test(p.note))?p.note:""].filter(Boolean).join(" · ");
+    dd.className="d";dd.textContent=[p.cat?"скара: "+p.cat:"",p.paid>0&&p.date?"платено "+p.date:"",p.note&&!/собира/i.test(p.note)&&!(p.w<1&&/слави/i.test(p.note))?p.note:""].filter(Boolean).join(" · ");
     s.className="s";const t=document.createElement("span");
     if(p.paid>0&&p.rest<=0){t.className="tag ok";t.textContent="платено"}
     else if(p.paid>0){t.className="tag wait";t.textContent="уште "+fmt(p.rest)}
