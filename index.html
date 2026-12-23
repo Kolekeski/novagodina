@@ -112,6 +112,18 @@ tr.me td{background:var(--soft)}
 .chip-link:hover,.chip-link:focus-visible{background:var(--soft)}
 .maplink:hover,.maplink:focus-visible{background:var(--soft)}
 #tab-vila .whoc{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;margin:0}
+#sk-top h2{margin:0 0 10px}
+#sk-top .big{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+#sk-top .big b{font-family:var(--display);font-size:34px}
+#sk-top .big span{color:var(--muted);font-size:14px}
+#sk-top .bar{height:14px;border-radius:999px;background:var(--line);overflow:hidden;margin:12px 0}
+#sk-top .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#4fb37e);width:0;transition:width .5s}
+#sk-top .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:6px}
+#sk-top .stat{background:var(--bg);border-radius:10px;padding:10px 12px}
+#sk-top .stat small{display:block;color:var(--muted);font-size:12px}
+#sk-top .stat b{font-family:var(--display);font-size:20px}
+.total.paid{background:linear-gradient(135deg,#2f9e62,#1f6b41);color:#fff}
+.total.unpaid{background:linear-gradient(135deg,#c2561a,#e8761f);color:#fff}
 </style>
 </head>
 <body>
@@ -119,6 +131,12 @@ tr.me td{background:var(--soft)}
 <main class="wrap">
 <div class="tabs" role="tablist"><button role="tab" id="t-skara" aria-selected="true" data-t="skara">Скара</button><button role="tab" id="t-vila" aria-selected="false" data-t="vila">Вила</button><button role="tab" id="t-kupi" aria-selected="false" data-t="kupi">Купување</button></div>
 <div class="tab" id="tab-skara">
+<section class="card" id="sk-top" hidden>
+  <h2>Собрани пари за месо и прилози</h2>
+  <div class="big"><b id="sk-paid"></b><span id="sk-of"></span></div>
+  <div class="bar"><i id="sk-fill"></i></div>
+  <div class="stats" id="sk-stats"></div>
+</section>
 <div class="pick"><label for="who">Кој си?</label><select id="who"><option value="">— избери име —</option></select></div>
 <p class="note" id="status">Се вчитуваат податоците…</p>
 
@@ -127,7 +145,8 @@ tr.me td{background:var(--soft)}
   <div class="chips" id="chips"></div>
   <div><h2>Месо</h2><ul id="meat"></ul><p class="note" id="meatnote" style="margin-top:8px">Вкупно околу 300 г месо по човек, поделено на она што си го избрал/а. Колку повеќе видови избереш, толку помалку од секој.</p></div>
   <div><h2>Прилози</h2><ul id="sides"></ul></div>
-  <div class="total"><span>За плаќање</span><b id="sum"></b></div>
+  <div class="total" id="totbox"><span id="totlbl">За плаќање</span><b id="sum"></b></div>
+<p class="note" id="paynote" hidden></p>
   <p class="note" id="mnote"></p>
 </section>
 <a class="change" href="https://docs.google.com/forms/d/e/1FAIpQLSd5bqoYUJGG8xa3YCOn0bhs7_dYcn35SZJFhez2CHQJPxYgKA/viewform" target="_blank" rel="noopener"><span>Сакаш да смениш нешто или да се откажеш?</span><b>Пополни го формуларот →</b></a>
@@ -152,7 +171,6 @@ tr.me td{background:var(--soft)}
 </section>
 <p class="whoc" id="v-collector" hidden></p>
 <section class="card"><h2>Вила</h2><ul id="v-list"></ul></section>
-<section class="card" id="v-foodCard" hidden><h2>Храна — за плаќање</h2><p class="note" id="v-foodsum" style="margin:-4px 0 12px"></p><ul id="v-food"></ul></section>
 <p class="note" id="v-foot"></p>
 </div>
 </main>
@@ -292,12 +310,15 @@ function show(){
   const sideQ=x=>{if(x==="Помфрит")return SIDE_P["Помфрит"]==1?"1 порција":SIDE_P["Помфрит"]+" порции";if(x==="Лепчиња")return SIDE_P["Лепчиња"]==1?"1 парче":SIDE_P["Лепчиња"]+" парчиња";if(x==="Тиквички")return g5(SIDE_P["Тиквички"]);if(x==="Печурки")return g5(SIDE_P["Печурки"]);if(x==="Поховани")return"даска (делиме)";if(x==="Веганско месо")return!p.m.length?"2 плескавици (220 г)":"1 плескавица (110 г)";return""};
   p.s.length?p.s.forEach(x=>s.appendChild(li(EMO[x]||"•",x,sideQ(x)))):none(s,"Не си избрал/а прилози.");
   $("sum").textContent=fmt(pay(p));
+  {const tb=$("totbox"),fp=window.FOODPAID;tb.className="total";$("totlbl").textContent="За плаќање";$("paynote").hidden=true;
+   if(fp){const due=pay(p),pd=fp[n]||0;const pn=$("paynote");pn.hidden=false;if(pd>=due){tb.classList.add("paid");$("totlbl").textContent="Платено ✓";pn.textContent="Уплатено: "+fmt(pd)+" — ништо повеќе не должиш за храна."}else{tb.classList.add("unpaid");if(pd>0){$("totlbl").textContent="Уште за плаќање";$("sum").textContent=fmt(due-pd);pn.textContent="Уплатено: "+fmt(pd)+" од "+fmt(due)+"."}else{$("totlbl").textContent="Не е платено";pn.textContent="Уште не е уплатено ништо за храна."}}}}
   $("mnote").textContent="Цена за сите што јадат месо: "+PAY.meat+" ден (со повеќе месо "+PAY.moreMeat+" ден), а за оние само со прилози "+PAY.sidesOnly+" ден. Ако нешто не е точно, кажи му на Петар.";
   const row=document.querySelector('#tbl tr[data-n="'+CSS.escape(n)+'"]');if(row)row.classList.add("me");
 }
 function render(){fillSelect();renderTable();show();
   const dr=$("prices");if(LEFT!==null&&LEFT>0){dr.hidden=false;$("p-left-n").textContent="околу "+fmt(LEFT);$("p-note").textContent=NOTE||("Со остатокот од парите ќе земеме сок.")}else dr.hidden=true}
 $("who").addEventListener("change",show);
+addEventListener("food-paid",show);
 render();
 load().then(p=>{PEOPLE=p;render();dispatchEvent(new Event("skara-ready"));$("status").hidden=true;$("foot").textContent="Податоците се читаат од Google Sheet-от и се освежуваат сами, обично во рок од неколку минути по промената."})
 .catch(()=>{$("status").textContent="Не успеав да ги вчитам најновите податоци, го гледаш последниот зачуван преглед од 2 декември.";$("foot").textContent="Ако нешто не е точно, кажи му на Петар."});
@@ -385,19 +406,15 @@ function render(d,live){
   const fpaid={};(d.food||[]).forEach(f=>{fpaid[f.n]=f.paid});
   const sk=(typeof PEOPLE!=="undefined"&&typeof pay==="function")?PEOPLE:null;
   const fl=sk?P.filter(p=>sk[p.n]).map(p=>({n:p.n,due:pay(sk[p.n]),paid:fpaid[p.n]||0})):[];
-  $("v-foodCard").hidden=!fl.length;
+  $("sk-top").hidden=!fl.length;
   if(fl.length){
-    const fu=$("v-food");fu.replaceChildren();
-    const tot=fl.reduce((a,f)=>a+f.due,0),pd=fl.reduce((a,f)=>a+Math.min(f.paid,f.due),0);
-    $("v-foodsum").textContent="Вкупно за храна: "+fmt(tot)+" · платено: "+fmt(pd)+" · останува: "+fmt(tot-pd);
-    [...fl].sort((a,b)=>((a.paid>=a.due)-(b.paid>=b.due))||a.n.localeCompare(b.n,"mk")).forEach(f=>{
-      const li=document.createElement("li"),nm=document.createElement("span"),a=document.createElement("span"),s2=document.createElement("span"),t=document.createElement("span");
-      nm.className="n";nm.textContent=f.n;a.className="a";a.textContent=fmt(f.due);s2.className="s";
-      if(f.paid>=f.due){t.className="tag ok";t.textContent="платено"}
-      else if(f.paid>0){t.className="tag wait";t.textContent="уште "+fmt(f.due-f.paid)}
-      else{t.className="tag wait";t.textContent="не е платено"}
-      s2.appendChild(t);li.append(nm,a,s2);fu.appendChild(li)})
+    const stt=fl.reduce((a,f)=>a+f.due,0),spd=fl.reduce((a,f)=>a+Math.min(f.paid,f.due),0),sn=fl.filter(f=>f.paid>=f.due&&f.due>0).length;
+    $("sk-paid").textContent=fmt(spd);$("sk-of").textContent="од "+fmt(stt);
+    $("sk-fill").style.width=(stt>0?Math.min(100,spd/stt*100):0)+"%";
+    $("sk-stats").replaceChildren();
+    [["Платиле",sn+" од "+fl.length],["Останува",fmt(stt-spd)]].forEach(([a,b])=>{const e=document.createElement("div");e.className="stat";const sm=document.createElement("small");sm.textContent=a;const bb=document.createElement("b");bb.textContent=b;e.append(sm,bb);$("sk-stats").appendChild(e)});
   }
+  window.FOODPAID=live?fpaid:undefined;dispatchEvent(new Event("food-paid"));
   $("v-foot").textContent=live?"Податоците се од Google Sheet-от и се освежуваат кога ќе ја отвориш страницата.":"Не успеав да ги вчитам најновите податоци, па гледаш состојба од "+SNAP_DATE+".";
 }
 addEventListener("skara-ready",()=>{if(LAST)render(LAST[0],LAST[1])});
