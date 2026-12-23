@@ -91,6 +91,7 @@ tr.me td{background:var(--soft)}
 #tab-kupi li input{width:22px;height:22px;accent-color:var(--accent);opacity:1}
 #tab-kupi li .t{font-weight:600}
 #tab-kupi li .q{color:var(--fg);font-family:var(--display);font-weight:700;font-size:17px;text-align:right;white-space:nowrap}
+#tab-kupi li .q small{display:block;font-family:inherit;font-weight:600;font-size:13px;color:var(--accent)}
 #tab-kupi li .d{grid-column:2/4;color:var(--muted);font-size:13px}
 #tab-kupi li.done .t,#tab-kupi li.done .q{text-decoration:line-through;opacity:.5}
 .prices{background:var(--surface);border:1.5px solid var(--accent);border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.12)}
@@ -122,6 +123,7 @@ tr.me td{background:var(--soft)}
 #sk-top .stat{background:var(--bg);border-radius:10px;padding:10px 12px}
 #sk-top .stat small{display:block;color:var(--muted);font-size:12px}
 #sk-top .stat b{font-family:var(--display);font-size:20px}
+.total.off{background:var(--soft);color:var(--fg);border:1px solid var(--line)}
 .total.paid{background:linear-gradient(135deg,#2f9e62,#1f6b41);color:#fff}
 .total.unpaid{background:linear-gradient(135deg,#c2561a,#e8761f);color:#fff}
 </style>
@@ -222,7 +224,7 @@ function readHelpers(rows){
   for(let i=hi+1;i<rows.length;i++){const n=(rows[i][nc]||"").trim(),v=(rows[i][hc]||"").trim();if(!n)continue;if(v==="Да"||v==="Не")out[n]=v==="Да"}
   return out;
 }
-let COEFS={},KG={};
+let COEFS={},KG={},PCS={};
 const DEF_COEF={"Свински ребра":2,"Пилешки крилца":2};
 function readCoef(rows){
   const hi=rows.findIndex(r=>r.some(x=>x.trim().startsWith("Категорија"))&&r.some(x=>x.trim().startsWith("Коефициент")));if(hi<0)return {};
@@ -265,10 +267,17 @@ function readKg(rows){
   for(let i=hi+1;i<rows.length;i++){const r=rows[i],n=(r.find(x=>x.trim())||"").trim(),v=parseFloat(String(r[k]||"").replace(/[^\d.\-]/g,""));if(!n)break;if(!isNaN(v))out[n]=v}
   return out;
 }
+/* Месо: колона „Парчиња“ во табелата „Категорија на месо“ (колку парчиња е тоа). */
+function readPcs(rows){
+  const out={};const hi=rows.findIndex(r=>r.some(x=>x.trim()==="Парчиња")&&r.some(x=>x.trim()==="Категорија на месо"));if(hi<0)return out;
+  const k=rows[hi].findIndex(x=>x.trim()==="Парчиња"),c=rows[hi].findIndex(x=>x.trim()==="Категорија на месо");
+  for(let i=hi+1;i<rows.length;i++){const r=rows[i],n=(r[c]||"").trim();if(!n)break;const v=parseFloat(String(r[k]||"").replace(/[^\d.\-]/g,""));if(!isNaN(v)&&v>0)out[n]=Math.round(v)}
+  return out;
+}
 async function load(){
   const [a,b,c]=await Promise.all([fetch(BASE+GID.meso),fetch(BASE+GID.prilozi),fetch(BASE+GID.vkupno).catch(()=>null)]);
   if(!a.ok||!b.ok)throw new Error("http");
-  const mrows=parseCSV(await a.text());try{COEFS=readCoef(mrows)}catch(e){}try{KG=readKg(mrows)}catch(e){}
+  const mrows=parseCSV(await a.text());try{COEFS=readCoef(mrows)}catch(e){}try{KG=readKg(mrows)}catch(e){}try{PCS=readPcs(mrows)}catch(e){}
   const prows=parseCSV(await b.text());readPortions(mrows,prows);
   const m=readMatrix(mrows),s=readMatrix(prows);
   let help={};try{if(c&&c.ok){const vr=parseCSV(await c.text());help=readHelpers(vr);readPrices(vr)}}catch(e){}
@@ -311,7 +320,7 @@ function show(){
   p.s.length?p.s.forEach(x=>s.appendChild(li(EMO[x]||"•",x,sideQ(x)))):none(s,"Не си избрал/а прилози.");
   $("sum").textContent=fmt(pay(p));
   {const tb=$("totbox"),fp=window.FOODPAID;tb.className="total";$("totlbl").textContent="За плаќање";$("paynote").hidden=true;
-   if(fp){const due=pay(p),pd=fp[n]||0;const pn=$("paynote");pn.hidden=false;if(pd>=due){tb.classList.add("paid");$("totlbl").textContent="Платено ✓";pn.textContent="Уплатено: "+fmt(pd)+" — ништо повеќе не должиш за храна."}else{tb.classList.add("unpaid");if(pd>0){$("totlbl").textContent="Уште за плаќање";$("sum").textContent=fmt(due-pd);pn.textContent="Уплатено: "+fmt(pd)+" од "+fmt(due)+"."}else{$("totlbl").textContent="Не е платено";pn.textContent="Уште не е уплатено ништо за храна."}}}}
+   if(fp){const due=pay(p),pd=fp[n]||0;const pn=$("paynote");pn.hidden=false;if(window.FOODZERO&&FOODZERO[n]&&!pd){tb.classList.add("off");$("totlbl").textContent="Откажано од скара";$("sum").textContent="0 ден";pn.textContent="Не должиш ништо за храна."}else if(pd>=due){tb.classList.add("paid");$("totlbl").textContent="Платено ✓";pn.textContent="Уплатено: "+fmt(pd)+" — ништо повеќе не должиш за храна."}else{tb.classList.add("unpaid");if(pd>0){$("totlbl").textContent="Уште за плаќање";$("sum").textContent=fmt(due-pd);pn.textContent="Уплатено: "+fmt(pd)+" од "+fmt(due)+"."}else{$("totlbl").textContent="Не е платено";pn.textContent="Уште не е уплатено ништо за храна."}}}}
   $("mnote").textContent="Цена за сите што јадат месо: "+PAY.meat+" ден (со повеќе месо "+PAY.moreMeat+" ден), а за оние само со прилози "+PAY.sidesOnly+" ден. Ако нешто не е точно, кажи му на Петар.";
   const row=document.querySelector('#tbl tr[data-n="'+CSS.escape(n)+'"]');if(row)row.classList.add("me");
 }
@@ -361,7 +370,7 @@ function parse(rows){
   const people=[],food=[];
   for(let i=hi+1;i<rows.length;i++){const r=rows[i],n=(r[cN]||"").trim();if(!n)continue;
     people.push({n,paid:num(r[cP]),date:(r[cD]||"").trim(),note:(r[cNote]||"").trim(),cat:cC>=0?(r[cC]||"").replace(/\s*\(\d+\)\s*$/,"").trim():"",due:cFD>=0&&r[cFD]!==""?num(r[cFD]):null,w:cW>=0&&r[cW]!==""?num(r[cW]):1});
-    if(cFP>=0)food.push({n,paid:num(r[cFP])});}
+    if(cFP>=0)food.push({n,paid:num(r[cFP]),zero:String(r[cFP]).trim()==="0"});}
   let price=0;
   for(const r of rows){const k=r.findIndex(c=>c.trim()==="Цена на вилата");if(k>=0){price=num(r[k+1]);break}}
   const find=l=>{for(const r of rows){const k=r.findIndex(c=>c.trim()===l);if(k>=0)return num(r[k+1])}return null};
@@ -403,9 +412,9 @@ function render(d,live){
     else{t.className="tag wait";t.textContent="не е платено · "+fmt(p.need)}
     s.appendChild(t);li.append(nm,a,dd,s);ul.appendChild(li)});
   LAST=[d,live];
-  const fpaid={};(d.food||[]).forEach(f=>{fpaid[f.n]=f.paid});
+  const fpaid={},fzero={};(d.food||[]).forEach(f=>{fpaid[f.n]=f.paid;if(f.zero)fzero[f.n]=1});
   const sk=(typeof PEOPLE!=="undefined"&&typeof pay==="function")?PEOPLE:null;
-  const fl=sk?P.filter(p=>sk[p.n]).map(p=>({n:p.n,due:pay(sk[p.n]),paid:fpaid[p.n]||0})):[];
+  const fl=sk?P.filter(p=>sk[p.n]&&!fzero[p.n]).map(p=>({n:p.n,due:pay(sk[p.n]),paid:fpaid[p.n]||0})):[];
   $("sk-top").hidden=!fl.length;
   if(fl.length){
     const stt=fl.reduce((a,f)=>a+f.due,0),spd=fl.reduce((a,f)=>a+Math.min(f.paid,f.due),0),sn=fl.filter(f=>f.paid>=f.due&&f.due>0).length;
@@ -414,7 +423,7 @@ function render(d,live){
     $("sk-stats").replaceChildren();
     [["Платиле",sn+" од "+fl.length],["Останува",fmt(stt-spd)]].forEach(([a,b])=>{const e=document.createElement("div");e.className="stat";const sm=document.createElement("small");sm.textContent=a;const bb=document.createElement("b");bb.textContent=b;e.append(sm,bb);$("sk-stats").appendChild(e)});
   }
-  window.FOODPAID=live?fpaid:undefined;dispatchEvent(new Event("food-paid"));
+  window.FOODZERO=live?fzero:{};window.FOODPAID=live?fpaid:undefined;dispatchEvent(new Event("food-paid"));
   $("v-foot").textContent=live?"Податоците се од Google Sheet-от и се освежуваат кога ќе ја отвориш страницата.":"Не успеав да ги вчитам најновите податоци, па гледаш состојба од "+SNAP_DATE+".";
 }
 addEventListener("skara-ready",()=>{if(LAST)render(LAST[0],LAST[1])});
@@ -440,10 +449,10 @@ addEventListener("skara-ready",()=>{if(LAST)render(LAST[0],LAST[1])});
   const nfmt=v=>String(Math.round(v*100)/100).replace(".",",");
   const CHESHMA="https://maps.app.goo.gl/iT484YUsjxM1aiLNA";
   const LINKS={"Помфрит":["📍 Скара на жар Чешма",CHESHMA],"Лепчиња":["📍 Скара на жар Чешма",CHESHMA],"Веганско месо":["🛒 Кам","https://www.kam.com.mk/categories/rastitelni-burgeri-2-100gr"],"Печурки":["🛒 Кам","https://kam.com.mk/categories/svez-zelencuk/pecurki-svezi-400gr-sani-fantazi"],"Тиквички":["🛒 Кам","https://kam.com.mk/categories/tikvica"],"Поховани":["📞 Две сестричиња — Instagram","https://www.instagram.com/dve.sestricinja"]};
-  function item(ul,emo,name,qty,detail,bought){
+  function item(ul,emo,name,qty,detail,bought,pcs){
     const li=document.createElement("li"),cb=document.createElement("input"),t=document.createElement("span"),q=document.createElement("span"),d=document.createElement("span");
     cb.type="checkbox";cb.checked=!!bought;cb.disabled=true;cb.setAttribute("aria-label",(bought?"Купено: ":"Не е купено: ")+name);
-    t.className="t";t.textContent=emo+" "+name;q.className="q";q.textContent=qty;d.className="d";d.textContent=detail||"";
+    t.className="t";t.textContent=emo+" "+name;q.className="q";q.textContent=qty;if(pcs){const sm=document.createElement("small");sm.textContent="≈ "+pcs+" "+(pcs==1?"парче":"парчиња");q.appendChild(sm)}d.className="d";d.textContent=detail||"";
     if(LINKS[name]){const a=document.createElement("a");a.className="chip-link";a.href=LINKS[name][1];a.target="_blank";a.rel="noopener";a.textContent=LINKS[name][0]+" →";d.appendChild(document.createElement("br"));d.appendChild(a)}
     li.classList.toggle("done",!!bought);
     li.append(cb,t,q,d);ul.appendChild(li);
@@ -452,7 +461,7 @@ addEventListener("skara-ready",()=>{if(LAST)render(LAST[0],LAST[1])});
   function fromSheet(){
     const mu=$("k-meat"),su=$("k-sides");mu.replaceChildren();su.replaceChildren();
     let nb=0,nt=0;
-    SHEET.meat.filter(x=>x.q>0).forEach(x=>{nt++;if(x.b)nb++;item(mu,EMO[x.n]||"",x.n,x.u==="г"||!x.u?kgfmt(Math.round(x.q)):nfmt(x.q)+" "+x.u,(KG[x.n]?"Маргир: "+Math.round(KG[x.n])+" ден/кг"+(x.p>0?" · ":""):"")+(x.p>0?(KG[x.n]?"за нас околу ":"Цена: околу ")+Math.round(x.p).toLocaleString("en-US").replace(/,/g," ")+" ден":""),x.b)});
+    SHEET.meat.filter(x=>x.q>0).forEach(x=>{nt++;if(x.b)nb++;item(mu,EMO[x.n]||"",x.n,x.u==="г"||!x.u?kgfmt(Math.round(x.q)):nfmt(x.q)+" "+x.u,(KG[x.n]?"Маргир: "+Math.round(KG[x.n])+" ден/кг"+(x.p>0?" · ":""):"")+(x.p>0?(KG[x.n]?"за нас околу ":"Цена: околу ")+Math.round(x.p).toLocaleString("en-US").replace(/,/g," ")+" ден":""),x.b,PCS[x.n])});
     SHEET.sides.filter(x=>x.q>0).forEach(x=>{nt++;if(x.b)nb++;item(su,EMO[x.n]||"",x.n,nfmt(x.q)+" "+x.u,pr(x),x.b)});
     const tg=SHEET.meat.filter(x=>x.q>0).reduce((s,x)=>s+(x.u==="г"||!x.u?x.q:0),0);
     const sm=a=>a.filter(x=>x.q>0).reduce((t,x)=>t+(x.p>0?x.p:0),0),fm=v=>Math.round(v).toLocaleString("en-US").replace(/,/g," ")+" ден";
